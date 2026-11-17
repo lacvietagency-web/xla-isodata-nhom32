@@ -100,7 +100,7 @@ kết hợp histogram để phân tích các cụm và so sánh với K-Means tr
     ("1", "Gán cụm, cập nhật tâm", "Tự cài bằng NumPy, khoảng cách Euclid trên màu (R, G, B) như bài giảng 6.2."),
     ("2", "Tách và gộp cụm", "Đủ 3 cơ chế: tách cụm phân tán lớn, gộp cụm gần nhau, loại cụm quá nhỏ."),
     ("3", "Histogram phân tích cụm", "Histogram mức xám tô màu theo từng cụm: thấy mỗi cụm chiếm dải sáng nào."),
-    ("4", "So sánh với K-Means", "Cùng 7 ảnh, cùng số cụm, 5 lần khởi tạo; đo PSNR, Davies–Bouldin, Silhouette, thời gian."),
+    ("4", "So sánh với <span style='white-space:nowrap'>K-Means</span>", "Cùng 7 ảnh, cùng số cụm, 5 lần khởi tạo; đo PSNR, Davies–Bouldin, Silhouette, thời gian."),
 ], dark=False),
     "Đề 28 yêu cầu bốn việc: cài đặt bước gán cụm và cập nhật tâm, mô phỏng tách và gộp cụm, dùng histogram để phân tích các cụm, "
     "và so sánh với K-Means trên cùng tập ảnh. Đến giữa kỳ nhóm đã có chương trình chạy được cho cả bốn việc và có kết quả thực nghiệm sơ bộ.", gap=32))
@@ -210,7 +210,7 @@ S.append(slide("du-lieu", head("Thực nghiệm", "Dữ liệu và cách đánh 
     "Mỗi ảnh chạy năm lần với năm cách khởi tạo khác nhau. Để công bằng, K-Means được cho đúng số cụm mà ISODATA tìm ra.", gap=28))
 
 # 8 - kết quả trực quan
-S.append(slide("truc-quan", head("Kết quả", "Trên ảnh của thầy: cùng số cụm, hai thuật toán cho ảnh gần giống nhau") +
+S.append(slide("truc-quan", head("Kết quả", "Ảnh của thầy: cùng số cụm, kết quả gần giống nhau") +
     img(R / "phan_cum_anhgiochuoi.png", "Ảnh giỏ chuối: gốc, K-Means 10 cụm, ISODATA tự tìm 10 cụm", f"width:1664px;height:400px;{FIG}") +
     img(R / "phan_cum_anhconduong.png", "Ảnh con đường: gốc, K-Means 5 cụm, ISODATA tự tìm 5 cụm", f"width:1664px;height:400px;{FIG}"),
     "Đây là kết quả trên hai ảnh thầy gửi. Với ảnh giỏ chuối, ISODATA tự tìm ra 10 cụm; với ảnh con đường là 5 cụm. "
@@ -221,7 +221,7 @@ S.append(slide("histogram", head("Phân tích histogram", "Mỗi cụm chiếm m
     img(R / "histogram_anhcam.png", "Histogram mức xám ảnh cam tô màu theo 8 cụm của ISODATA và K-Means", f"width:1664px;height:530px;{FIG}") + f'''
 <div class="row" style="gap:28px">
 <p class="note">Histogram mức xám tô theo màu tâm cụm. Ảnh cam gần như một sắc xanh vàng, nên các cụm ISODATA xếp thành những dải sáng liền nhau, ít chồng lấn.</p>
-<p class="note">K-Means có một cụm vàng chồng lên dải 140–175: cụm đó khác về sắc màu chứ không khác về độ sáng. Histogram một kênh không thấy được khác biệt sắc màu.</p>
+<p class="note">K-Means có một cụm vàng chồng lên dải khoảng 140–180: cụm đó khác về sắc màu chứ không khác về độ sáng. Histogram một kênh không thấy được khác biệt sắc màu.</p>
 </div>''',
     "Để phân tích các cụm bằng histogram, nhóm vẽ histogram mức xám của ảnh, mỗi cột được tô theo màu tâm cụm của các điểm ảnh. "
     "Với ảnh cam, ISODATA chia ảnh thành các dải sáng liền nhau từ tối đến sáng. K-Means có một cụm màu vàng nằm chồng lên dải giữa, "
@@ -272,7 +272,7 @@ S.append(slide("co-nhan", head("Thực nghiệm trên ảnh có nhãn", "ISODATA
     "với k bằng 8 nó xé vùng nền nhiễu thành nhiều cụm lốm đốm, chỉ còn 55,2 phần trăm. Đây là ưu điểm chính của ISODATA.", gap=28))
 
 # 12 - tham số
-S.append(slide("tham-so", head("Ảnh hưởng tham số", "Số cụm do ngưỡng tách θS quyết định") +
+S.append(slide("tham-so", head("Ảnh hưởng tham số", "Số cụm do ngưỡng tách θ<sub>S</sub> quyết định") +
     img(R / "tn3_nguong.png", "Số cụm K* và PSNR theo ngưỡng tách theta S từ 15 đến 40", f"width:1664px;height:520px;{FIG}") + f'''
 <div class="row" style="gap:28px">
 <p class="note">θ<sub>S</sub> nhỏ → tách nhiều → nhiều cụm, PSNR cao. θ<sub>S</sub> lớn → ít cụm. Ảnh tổng hợp giữ đúng 5 cụm với mọi θ<sub>S</sub> từ 20 đến 40.</p>
@@ -353,8 +353,8 @@ table{{border-collapse:collapse;width:100%}}
 .step b{{color:{BLUE};font-size:30px}}
 .step .sub{{color:{MUTE}}}
 .arrow{{align-self:center;font-size:34px;color:{BLUE}}}
-pre.code{{flex:1;margin:0;font-family:'JetBrains Mono',monospace;font-size:21px;line-height:1.5;background:#0F2140;color:#E3EAF5;padding:28px 32px;border-radius:16px;white-space:pre;overflow:hidden}}
-code{{font-family:'JetBrains Mono',monospace;font-size:.85em;background:#E3EAF5;padding:2px 8px;border-radius:6px}}
+pre.code{{font-variant-ligatures:none;flex:1;margin:0;font-family:'JetBrains Mono',monospace;font-size:21px;line-height:1.5;background:#0F2140;color:#E3EAF5;padding:28px 32px;border-radius:16px;white-space:pre;overflow:hidden}}
+code{{font-variant-ligatures:none;font-family:'JetBrains Mono',monospace;font-size:.85em;background:#E3EAF5;padding:2px 8px;border-radius:6px}}
 figure{{display:flex;flex-direction:column;gap:14px}}
 figcaption{{font-size:24px;color:{MUTE};font-weight:500}}
 #bar{{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:8px 16px;font:14px/1.4 'Be Vietnam Pro',Arial,sans-serif;color:#9FB2CC;background:rgba(11,22,38,.85)}}
