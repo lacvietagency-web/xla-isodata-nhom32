@@ -25,6 +25,14 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 Ngoài 3 ảnh của thầy, tập thử dùng 3 ảnh mẫu công khai của scikit-image (coffee, chelsea, astronaut) và 1 ảnh tổng hợp có 5 vùng màu + nhiễu Gauss (có nhãn chuẩn). Ảnh được thu nhỏ còn cạnh dài 320 px.
 
+## Demo trực tiếp
+
+```bash
+.venv/bin/python demo_web.py      # Windows: py demo_web.py
+```
+
+Mở http://127.0.0.1:8765. Tab "Chạy thử": chọn ảnh hoặc tải ảnh lên, chỉnh K, số tâm khởi tạo, θS, θC, θN, L; bấm chạy để xem ảnh gốc / K-Means / ISODATA, bảng chỉ số, bảng các vòng tách–gộp, histogram và đồ thị hội tụ. Tab "Kịch bản trình bày" hiển thị `GIOI_THIEU.md`.
+
 ## Tham số ISODATA
 
 | Tham số | Giá trị | Ý nghĩa |
