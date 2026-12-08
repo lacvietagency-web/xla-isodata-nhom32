@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<style>
+body { margin: 0; background: #fff; font-family: "Liberation Sans", Arial, sans-serif; color: #000; }
+.wrap { display: inline-flex; flex-direction: column; align-items: center; padding: 16px 24px; gap: 0; }
+.box { border: 2px solid #000; background: #fff; padding: 8px 14px; text-align: center; font-size: 19px; line-height: 1.3; width: 420px; box-sizing: border-box; }
+.box small { display: block; font-size: 16px; color: #333; }
+.term { border-radius: 26px; background: #e8eef7; font-weight: bold; }
+.io { background: #f3f3f3; }
+.key { background: #fff4d6; }
+.arrow { width: 2px; height: 20px; background: #000; position: relative; }
+.arrow::after { content: ""; position: absolute; bottom: -2px; left: -6px; border: 7px solid transparent; border-top: 10px solid #000; border-bottom: 0; }
+.lbl { font-size: 16px; font-style: italic; margin: 2px 0; }
+.dec { position: relative; width: 440px; height: 132px; }
+.dec .o { position: absolute; inset: 0; background: #000; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.dec .i { position: absolute; inset: 3px 4px; background: #eaf5ea; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 18px; line-height: 1.25; padding: 0 74px; }
+.side { position: absolute; font-size: 16px; font-style: italic; white-space: nowrap; }
+.row { display: flex; gap: 30px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; align-items: center; }
+.row .box { width: 340px; }
+.join { width: 662px; height: 2px; background: #000; }
+.note { font-size: 15px; font-style: italic; margin-top: 4px; width: 340px; text-align: center; }
+/* sơ đồ khối */
+#khoi .box { width: 400px; }
+#khoi .row .box { width: 340px; }
+.stub { width: 2px; height: 14px; background: #000; }
+.hbar { height: 2px; background: #000; }
+.fill { flex: 1; width: 2px; background: #000; min-height: 12px; }
+.row.br { align-items: stretch; }
+</style></head><body>
+
+<div id="khoi" class="wrap">
+  <div class="box io"><b>Ảnh đầu vào</b><small>3 ảnh giảng viên cung cấp · 3 ảnh mẫu scikit-image · 1 ảnh tổng hợp có nhãn</small></div>
+  <div class="arrow"></div>
+  <div class="box">Tiền xử lý<small>đọc ảnh, đổi BGR → RGB, thu nhỏ cạnh dài còn 320 px</small></div>
+  <div class="arrow"></div>
+  <div class="box">Vector hoá<small>ảnh H×W×3 → ma trận X gồm N điểm, mỗi điểm (R, G, B)</small></div>
+  <div class="stub"></div>
+  <div class="hbar" style="width:372px"></div>
+  <div class="row br"><div class="col"><div class="arrow"></div><div class="box key"><b>ISODATA</b> (tự cài đặt)<small>gán cụm, cập nhật tâm, tách, gộp, loại cụm → tự tìm K*</small></div><div class="fill"></div></div><div class="col"><div class="arrow"></div><div class="box">K-Means (tự cài đặt)<small>chạy với đúng k = K* để đối chứng</small></div><div class="fill"></div></div></div>
+  <div class="hbar" style="width:372px"></div>
+  <div class="arrow"></div>
+  <div class="box">Ảnh phân cụm<small>mỗi điểm ảnh thay bằng màu tâm cụm của nó</small></div>
+  <div class="stub"></div>
+  <div class="hbar" style="width:372px"></div>
+  <div class="row br"><div class="col"><div class="arrow"></div><div class="box">Đánh giá bằng chỉ số<small>PSNR, Davies–Bouldin, Silhouette, thời gian; độ chính xác khi có nhãn</small></div><div class="fill"></div></div><div class="col"><div class="arrow"></div><div class="box">Phân tích histogram<small>histogram mức xám tô theo màu từng cụm</small></div><div class="fill"></div></div></div>
+  <div class="hbar" style="width:372px"></div>
+  <div class="arrow"></div>
+  <div class="box io"><b>Kết quả</b><small>hình, bảng CSV/JSON trong results/; trang web demo</small></div>
+</div>
+
+<div id="luudo" class="wrap" style="padding:16px 70px">
+  <div class="box term">Bắt đầu<small>X (N×3); K, k_init, θN, θS, θC, L, max_iter</small></div>
+  <div class="arrow"></div>
+  <div class="box">Khởi tạo k_init tâm: chọn ngẫu nhiên k_init điểm ảnh</div>
+  <div class="arrow"></div>
+  <div class="box">(1) Gán mỗi điểm ảnh về tâm gần nhất</div>
+  <div class="arrow"></div>
+  <div class="box">(2) Loại cụm có ít hơn θN điểm và gán lại</div>
+  <div class="arrow"></div>
+  <div class="box">(3) Cập nhật tâm = trung bình các điểm của cụm</div>
+  <div class="arrow"></div>
+  <div class="dec"><div class="o"></div><div class="i"><span>Tâm dịch chuyển<br>nhỏ hơn 0,2?</span></div><span class="side" style="right:-150px;top:48px">Sai → quay lại (1)</span></div>
+  <div class="lbl">Đúng</div>
+  <div class="arrow"></div>
+  <div class="box">Tính D<sub>j</sub> (khoảng cách trung bình trong cụm j) và D (toàn ảnh)</div>
+  <div class="arrow"></div>
+  <div class="dec"><div class="o"></div><div class="i"><span>N<sub>c</sub> ≤ K/2 hoặc<br>(vòng lẻ và N<sub>c</sub> &lt; 2K)?</span></div></div>
+  <div class="stub"></div>
+  <div class="hbar" style="width:404px"></div>
+  <div class="row br" style="gap:62px">
+    <div class="col"><div class="lbl">Đúng</div><div class="arrow"></div><div class="box key"><b>Tách</b> cụm có σ<sub>max</sub> &gt; θS, cụm đủ lớn và D<sub>j</sub> &gt; D<small>z<sup>±</sup> = z ± 0,5·σ<sub>max</sub> theo kênh màu có σ lớn nhất</small></div><div class="note">Không tách được cụm nào thì thử gộp</div><div class="fill"></div></div>
+    <div class="col"><div class="lbl">Sai</div><div class="arrow"></div><div class="box key"><b>Gộp</b> tối đa L cặp tâm cách nhau &lt; θC, cặp gần nhất trước<small>z = (N<sub>i</sub>z<sub>i</sub> + N<sub>j</sub>z<sub>j</sub>) / (N<sub>i</sub> + N<sub>j</sub>)</small></div><div class="fill"></div></div>
+  </div>
+  <div class="hbar" style="width:404px"></div>
+  <div class="arrow"></div>
+  <div class="dec"><div class="o"></div><div class="i"><span>2 vòng liền không tách, gộp, loại<br>hoặc hết max_iter?</span></div><span class="side" style="right:-210px;top:40px">Sai → vòng mới,<br>quay lại (1)</span></div>
+  <div class="lbl">Đúng</div>
+  <div class="arrow"></div>
+  <div class="box">Gán lần cuối, cập nhật tâm → nhãn và tâm cụm</div>
+  <div class="arrow"></div>
+  <div class="box term">Kết thúc<small>ảnh phân cụm, K* cụm, lịch sử từng vòng</small></div>
+</div>
+</body></html>

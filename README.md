@@ -49,7 +49,7 @@ Mở http://127.0.0.1:8765. Tab "Chạy thử": chọn ảnh hoặc tải ảnh 
 - **Ảnh tự nhiên:** với cùng số cụm, ISODATA và K-Means cho chất lượng gần như ngang nhau (PSNR lệch ≤ 0,2 dB). ISODATA chậm hơn 1,2–3,6 lần.
 - **Ảnh tổng hợp có nhãn (5 vùng):** ISODATA tự tìm đúng 5 cụm từ bất kỳ số tâm khởi tạo nào (2 đến 16), đúng 99,8% ở cả 5 lần chạy. K-Means k = 5 bị kẹt cực tiểu cục bộ 2/5 lần (60,3%, 88,9%). Với k = 3 còn 83,7%, với k = 8 còn 55,2%.
 - **Số cụm do θS quyết định:** θS càng nhỏ thì càng nhiều cụm. Ảnh tổng hợp giữ 5 cụm với mọi θS từ 20 đến 40.
-- **Hạn chế:** trên ảnh tự nhiên, nếu khởi tạo từ 8 tâm trở lên thì bước gộp (tối đa L = 2 cặp/vòng, chỉ khi tâm < θC) không kịp giảm số cụm.
+- **Hạn chế:** trên ảnh tự nhiên, nếu khởi tạo từ 8 tâm trở lên thì số cụm cuối tăng theo (ảnh cam 8 → 14). Màu tự nhiên thay đổi liên tục nên các tâm rải đều trên dải màu; thuật toán chỉ gộp cặp tâm gần nhau dưới θC = 30, nên khi dừng mọi cặp tâm còn lại cách nhau ít nhất 30 dù vẫn nhiều hơn khi bắt đầu từ ít tâm.
 
 ## Câu hỏi vấn đáp hay gặp
 
