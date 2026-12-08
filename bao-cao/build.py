@@ -26,7 +26,7 @@ FINAL = NOP / "28_Nhom32_BaiThi.pdf"
 GITHUB = "https://github.com/lacvietagency-web/xla-isodata-nhom32"
 FILES = ["00_modau.md", "c1.md", "c2.md", "c3.md", "ketluan.md", "tltk.md", "phuluc.md"]
 IMGS = {"IMG/fig/": ROOT / "assets/fig", "IMG/res/": ROOT / "assets/res"}
-MAXH = {"luu_do_isodata.png": "20cm", "so_do_khoi.png": "14cm", "tn2_k_khoi_tao.png": "8.5cm", "hoi_tu_": "7.5cm"}
+MAXH = {"luu_do_isodata.png": "20cm", "so_do_khoi.png": "14cm", "tn2_k_khoi_tao.png": "7.5cm", "tn3_nguong.png": "5.2cm", "tn4_anh_tong_hop.png": "6.5cm", "hoi_tu_": "7cm", "demo_": "9cm", "phan_cum_": "4.5cm"}
 
 md = "\n\n".join((SRC / f).read_text(encoding="utf-8") for f in FILES)
 md = md.replace("{{GITHUB}}", GITHUB)
@@ -142,8 +142,14 @@ frag = re.sub(r'src="(IMG/[^"]+)"', inline_img, frag)
 frag = re.sub(r"<mn>(\d+)</mn><mtext>,</mtext><mn>(\d+)</mn>", r"<mn>\1,\2</mn>", frag)
 frag = re.sub(r"<colgroup>.*?</colgroup>", "", frag, flags=re.S)  # để trình duyệt tự chia độ rộng cột theo nội dung
 frag = re.sub(r"<pre([^>]*)>(.*?)</pre>", lambda m: f'<pre{m.group(1)} style="break-inside:auto">{m.group(2)}</pre>'
-              if m.group(2).count("\n") > 40 else m.group(0), frag, flags=re.S)
+              if m.group(2).count("\n") > 8 else m.group(0), frag, flags=re.S)
+frag = re.sub(r'</span>\n(?=<span id="cb)', '</span>', frag)  # mỗi dòng mã là một khối: giữ >= 4 dòng ở mỗi phía khi tách trang
 frag = re.sub(r"<p><strong>(Bảng [\dPL]+\.\d+\. .*?)</strong></p>", r'<p class="cap-tb">\1</p>', frag)
+frag = re.sub(r"<table(.*?)</table>", lambda m: ('<table class="nho"' if m.group(0).count("<tr") <= 6 else "<table") + m.group(1) + "</table>",
+              frag, flags=re.S)  # bảng ≤ 5 dòng dữ liệu không tách trang; bảng dài tách và lặp tiêu đề
+frag = re.sub(r"<p>((?:(?!</p>).){0,160}?:)</p>", r'<p class="lead">\1</p>', frag, flags=re.S)  # chỉ câu dẫn ngắn
+frag = re.sub(r"<li>((?:(?!</?li[ >]).)*?)</li>", lambda m: '<li class="k">' + m.group(1) + "</li>" if len(re.sub("<[^>]+>", "", m.group(1))) < 160 else m.group(0), frag, flags=re.S)  # ý ngắn: không đứng lẻ đầu/cuối trang
+frag = frag.replace('<p><math display="block"', '<p class="eq"><math display="block"')
 frag = re.sub(r"<table.*?</table>", lambda m: m.group(0).replace("<table", '<table style="font-size:10pt"', 1)
               if len(re.findall(r"<th[ >]", m.group(0).split("</tr>", 1)[0])) >= 7 else m.group(0), frag, flags=re.S)
 
@@ -159,7 +165,9 @@ h2 {{ font-size: 13pt; margin: 14pt 0 6pt; break-after: avoid; }}
 h3 {{ font-size: 13pt; font-style: italic; margin: 10pt 0 4pt; break-after: avoid; }}
 ul, ol {{ margin: 0 0 6pt; padding-left: 1.2cm; }} ul {{ list-style-type: "-   "; }} ul ul {{ list-style-type: "+   "; }} li {{ text-align: justify; margin: 0 0 3pt; }}
 table {{ border-collapse: collapse; width: 100%; font-size: 11pt; line-height: 1.3; margin: 2pt 0 10pt; }}
-thead {{ display: table-header-group; }} tr {{ break-inside: avoid; }}
+thead {{ display: table-header-group; }} tr {{ break-inside: avoid; }} table.nho {{ break-inside: avoid; }} tbody tr:nth-child(-n+2):not(:last-child) {{ break-after: avoid; }} tbody tr:nth-last-child(-n+2):not(:first-child) {{ break-before: avoid; }}
+.lead {{ break-after: avoid; }} .eq {{ break-inside: avoid; text-indent: 0; }} p, li {{ orphans: 3; widows: 3; }} pre {{ orphans: 5; widows: 5; }}
+li.k {{ break-inside: avoid; }} li.k:first-child:not(:last-child) {{ break-after: avoid; }} li:last-child:not(:first-child) {{ break-before: avoid; }}
 th, td {{ border: 1px solid #000; padding: 3pt 5pt; vertical-align: top; }} th {{ background: #eee; }}
 .cap-tb {{ text-align: center; text-indent: 0; font-weight: bold; font-size: 12pt; margin: 8pt 0 3pt; break-after: avoid; }}
 figure {{ margin: 8pt 0 10pt; text-align: center; break-inside: avoid; }}
@@ -167,7 +175,9 @@ figure img {{ max-width: 100%; }}
 figcaption {{ font-size: 12pt; font-weight: bold; font-style: italic; margin-top: 4pt; }}
 code {{ font-family: "Liberation Mono", "DejaVu Sans Mono", monospace; font-size: 10.5pt; }}
 pre {{ font-family: "Liberation Mono", monospace; font-size: 8.3pt; line-height: 1.3; white-space: pre-wrap; border: 1px solid #999; padding: 6pt; break-inside: avoid; }}
-pre code {{ font-size: inherit; }}
+pre code {{ font-size: inherit; display: block; }}
+code > span[id^="cb"] {{ display: block; min-height: 1.3em; }}
+code > span[id^="cb"]:nth-child(-n+3):not(:last-child) {{ break-after: avoid; }} code > span[id^="cb"]:nth-last-child(-n+3):not(:first-child) {{ break-before: avoid; }}
 math {{ font-size: 13pt; }}
 """
 FOOT = f'<div style="width:100%;text-align:center;font-family:{FONT};font-size:11pt;"><span class="pageNumber"></span></div>'
@@ -268,11 +278,12 @@ render(html_doc(cover, COVER_CSS), OUT / "cover.pdf", False)
 
 
 def toc_rows(items, pages, cls=lambda x: ""):
-    return "".join(f'<div class="toc {cls(it)}"><span class="t">{plain(it[1] if isinstance(it, tuple) else it)}</span><span class="d"></span><span class="p">{p}</span></div>'
+    return "".join(f'<div class="toc {cls(it)}"><span class="t">{re.sub(r" (\S+) (\S+)$", lambda m: chr(160) + m.group(1) + chr(160) + m.group(2), plain(it[1] if isinstance(it, tuple) else it))}</span><span class="d"></span><span class="p">{p}</span></div>'
                    for it, p in zip(items, pages))
 
 
-toc = toc_rows(heads, pos["heads"], lambda h: f"l{h[0]}")
+n_toc = H.index("PHỤ LỤC") + 1  # phụ lục chỉ hiện một dòng trong mục lục
+toc = toc_rows(heads[:n_toc], pos["heads"][:n_toc], lambda h: f"l{h[0]}")
 lst_fig = toc_rows([f"Hình {n}. {c}" for n, c in figs], pos["figs"])
 lst_tab = toc_rows([f"Bảng {n}. {c}" for n, c in tabs], pos["tabs"])
 KH = [("K", "Số cụm mong muốn, dùng để định hướng tách và gộp"), ("k_init", "Số tâm khởi tạo của ISODATA"),
@@ -294,10 +305,12 @@ loi_cam_on = """<h1>LỜI CẢM ƠN</h1>
 <p style="text-align:right;text-indent:0;margin-top:18pt"><i>Bắc Ninh, tháng 12 năm 2026</i><br>Nhóm sinh viên thực hiện<br><b>Trịnh Hoàng Thành<br>Bùi Huy Hùng</b></p>"""
 FRONT_CSS = """
 h1 { break-before: page; } h1:first-of-type { break-before: auto; }
-.toc { display: flex; align-items: baseline; text-indent: 0; font-size: 13pt; line-height: 1.45; }
-.toc .t { flex: 0 1 auto; } .toc .d { flex: 1 1 auto; border-bottom: 1px dotted #000; margin: 0 4pt; min-width: 12pt; transform: translateY(-4pt); }
-.toc .p { flex: 0 0 auto; }
-.toc.l1 { font-weight: bold; margin-top: 4pt; } .toc.l2 { padding-left: 0.6cm; } .toc.l3 { padding-left: 1.4cm; font-style: italic; font-size: 12pt; }
+.toc { position: relative; text-indent: 0; text-align: left; font-size: 13pt; line-height: 1.45; padding-right: 1.1cm; break-inside: avoid; }
+.toc .t { position: relative; z-index: 1; background: #fff; padding-right: 3pt; }
+.toc .d { position: absolute; left: 0; right: 1.1cm; bottom: 0; height: 1.45em; overflow: hidden; white-space: nowrap; }
+.toc .d::before { content: "................................................................................................................................................................................................................................................................................................................................................................................................................"; }
+.toc .p { position: absolute; right: 0; bottom: 0; }
+.toc.l1 { font-weight: bold; margin-top: 4pt; } .toc.l2 { margin-left: 0.6cm; } .toc.l3 { margin-left: 1.4cm; font-style: italic; font-size: 12pt; }
 """
 front = (loi_cam_on + "<h1>MỤC LỤC</h1>" + toc + "<h1>DANH MỤC HÌNH</h1>" + lst_fig + "<h1>DANH MỤC BẢNG</h1>" + lst_tab
          + "<h1>DANH MỤC KÝ HIỆU VÀ TỪ VIẾT TẮT</h1>" + kh)
