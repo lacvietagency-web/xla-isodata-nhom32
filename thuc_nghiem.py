@@ -229,7 +229,7 @@ def main():
     cac_kq = [("Ảnh vào (5 vùng + nhiễu)", im), ("Nhãn chuẩn", nhan_chuan)]
     for k0 in (2, 12):
         r = isodata(X, seed=0, **{**THAM_SO, "k_init": k0})
-        cac_kq.append((f"ISODATA k_init={k0} → K*={len(r['tam'])}", r))
+        cac_kq.append((f"ISODATA k_init={k0}, tìm được K*={len(r['tam'])}", r))
     for k in (3, 5, 8):
         cac_kq.append((f"K-Means k={k}", kmeans(X, k, seed=0)))
     tn4 = []

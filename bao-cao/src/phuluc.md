@@ -4,7 +4,7 @@
 
 Toàn bộ mã nguồn, ảnh dữ liệu và kết quả thực nghiệm của nhóm được đưa lên GitHub tại:
 
-**{{GITHUB}}**
+{{GITHUB}}
 
 **Bảng[pl_tep]: Các tệp trong kho mã nguồn**
 

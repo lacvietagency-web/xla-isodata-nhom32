@@ -32,8 +32,8 @@ def tap_anh():
     ds = {"tong_hop": ("Ảnh tổng hợp 5 vùng (có nhãn chuẩn)", None)}
     for f in sorted(os.listdir("data")):
         ten = os.path.splitext(f)[0]
-        ds[ten] = ({"anhcam": "Ảnh cam (thầy gửi)", "anhconduong": "Ảnh con đường (thầy gửi)",
-                    "anhgiochuoi": "Ảnh giỏ chuối (thầy gửi)"}.get(ten, f), os.path.join("data", f))
+        ds[ten] = ({"anhcam": "Ảnh cam", "anhconduong": "Ảnh con đường",
+                    "anhgiochuoi": "Ảnh giỏ chuối"}.get(ten, f), os.path.join("data", f))
     try:  # ảnh mẫu của scikit-image (nếu có cài)
         from skimage import data as skd
         for ten in ("coffee", "chelsea", "astronaut"):
@@ -132,7 +132,7 @@ def chay(p):
         "hist": ve_histogram(X, r_iso, r_km), "hoi_tu": ve_hoi_tu(r_iso),
         "chi_so_iso": chi_so(r_iso), "chi_so_km": chi_so(r_km),
         "lich_su": [{"vong": h["vong"], "K": h["K"], "sse": round(h["sse"] / 1e6, 2),
-                     "su_kien": ", ".join(f"{ten_sk[k]} {n} cụm" for k, n in h["su_kien"]) or "–"} for h in r_iso["lich_su"]],
+                     "su_kien": ", ".join(f"{ten_sk[k]} {n} cụm" for k, n in h["su_kien"]) or "không"} for h in r_iso["lich_su"]],
         "cum": [{"mau": "#%02x%02x%02x" % tuple(int(v) for v in np.clip(c, 0, 255)),
                  "rgb": [int(v) for v in np.clip(c, 0, 255)], "ti_le": round(float((r_iso["nhan"] == j).mean()) * 100, 1)}
                 for j, c in enumerate(r_iso["tam"])],
@@ -179,7 +179,7 @@ class H(BaseHTTPRequestHandler):
 
 
 KHUNG = """<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Đề 28 – ISODATA</title><style>
+<title>Đề 28: ISODATA</title><style>
 :root{--n:#142B4B;--b:#2454B8;--g:#F2F5FB;--m:#4A5A72}
 *{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--g);color:var(--n)}
 header{background:var(--n);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
@@ -199,7 +199,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1
 h3{margin:0 0 10px;font-size:15px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
 .full{width:100%}.loi{color:#C0392B}.kb{max-width:900px;margin:auto;background:#fff;padding:24px 34px;border-radius:10px;line-height:1.6}
 .kb table{margin:10px 0}.kb td,.kb th{text-align:left;vertical-align:top}.kb code{background:#EEF2F8;padding:1px 5px;border-radius:4px}
-</style></head><body><header><h1>Nhóm 32 · Đề 28 – Phân cụm ảnh bằng ISODATA</h1>
+</style></head><body><header><h1>Nhóm 32, Đề 28: Phân cụm ảnh bằng ISODATA</h1>
 <nav><a class="{{TAB_DEMO}}" href="/">Chạy thử</a><a class="{{TAB_KB}}" href="/kich-ban">Kịch bản trình bày</a></nav></header>
 <main>{{THAN}}</main></body></html>"""
 
@@ -208,10 +208,10 @@ DEMO = """<div class="wrap"><div class="card"><h3>Tham số</h3>
 <label>Hoặc tải ảnh khác lên</label><input type="file" id="tep" accept="image/*">
 <div class="row2"><div><label>K mong muốn</label><input id="K" type="number" value="6" min="2" max="20"></div>
 <div><label>Số tâm khởi tạo</label><input id="k_init" type="number" value="4" min="1" max="20"></div></div>
-<div class="row2"><div><label>θS – ngưỡng tách</label><input id="theta_s" type="number" value="25" min="5" max="80"></div>
-<div><label>θC – ngưỡng gộp</label><input id="theta_c" type="number" value="30" min="5" max="90"></div></div>
-<div class="row2"><div><label>θN – cụm tối thiểu (%)</label><input id="theta_n" type="number" value="1" step="0.5" min="0.1" max="10"></div>
-<div><label>L – số cặp gộp/vòng</label><input id="L" type="number" value="2" min="1" max="5"></div></div>
+<div class="row2"><div><label>θS (ngưỡng tách)</label><input id="theta_s" type="number" value="25" min="5" max="80"></div>
+<div><label>θC (ngưỡng gộp)</label><input id="theta_c" type="number" value="30" min="5" max="90"></div></div>
+<div class="row2"><div><label>θN (cụm tối thiểu, %)</label><input id="theta_n" type="number" value="1" step="0.5" min="0.1" max="10"></div>
+<div><label>L (số cặp gộp mỗi vòng)</label><input id="L" type="number" value="2" min="1" max="5"></div></div>
 <div class="row2"><div><label>k cho K-Means (trống = K*)</label><input id="k_km" type="number" min="2" max="20"></div>
 <div><label>Seed khởi tạo</label><input id="seed" type="number" value="0" min="0"></div></div>
 <label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:#142B4B;font-size:14px"><input id="mau_nhan" type="checkbox" style="width:auto"> Tô mỗi cụm một màu</label>
@@ -223,17 +223,17 @@ DEMO = """<div class="wrap"><div class="card"><h3>Tham số</h3>
 const $=id=>document.getElementById(id);let taiLen=null;
 $('tep').onchange=e=>{const f=e.target.files[0];if(!f){taiLen=null;return}const r=new FileReader();r.onload=()=>{taiLen=r.result;$('tt').textContent='Đã chọn ảnh: '+f.name};r.readAsDataURL(f)};
 $('anh').onchange=()=>{taiLen=null;$('tep').value='';$('tt').textContent=''};
-const so=(x)=>x===undefined?'–':String(x).replace('.',',');
+const so=(x)=>x===undefined?'-':String(x).replace('.',',');
 async function chay(){const b=$('nut');b.disabled=true;b.textContent='Đang chạy…';
 const p={anh:$('anh').value,tai_len:taiLen};for(const k of['K','k_init','theta_s','theta_c','theta_n','L','k_km','seed'])p[k]=$(k).value;p.mau_nhan=$('mau_nhan').checked;
 try{const r=await fetch('/chay',{method:'POST',body:JSON.stringify(p)});const d=await r.json();if(d.loi){$('kq').innerHTML='<div class="card loi">Lỗi: '+d.loi+'</div>';return}ve(d)}
 catch(e){$('kq').innerHTML='<div class="card loi">'+e+'</div>'}finally{b.disabled=false;b.textContent='Chạy ISODATA và K-Means'}}
 function ve(d){const i=d.chi_so_iso,k=d.chi_so_km;const acc=i.acc!==undefined;
 const dong=(t,a,b)=>`<tr><td style="text-align:left">${t}</td><td>${so(a)}</td><td>${so(b)}</td></tr>`;
-$('kq').innerHTML=`<div class="card"><div class="anh3"><figure><img src="${d.goc}"><figcaption>Ảnh gốc · ${d.kich_thuoc}</figcaption></figure>
+$('kq').innerHTML=`<div class="card"><div class="anh3"><figure><img src="${d.goc}"><figcaption>Ảnh gốc, ${d.kich_thuoc}</figcaption></figure>
 <figure><img src="${d.km}"><figcaption>K-Means (k = ${k.K})</figcaption></figure><figure><img src="${d.iso}"><figcaption>ISODATA tự tìm K* = ${i.K}</figcaption></figure></div></div>
 <div class="grid2" style="margin-top:16px"><div class="card"><h3>Chỉ số đánh giá</h3><table><tr><th style="text-align:left">Chỉ số</th><th>ISODATA</th><th>K-Means</th></tr>
-${dong('Số cụm',i.K,k.K)}${dong('PSNR (dB) ↑',i.psnr,k.psnr)}${dong('Davies–Bouldin ↓',i.db,k.db)}${dong('Silhouette ↑',i.sil,k.sil)}
+${dong('Số cụm',i.K,k.K)}${dong('PSNR (dB)',i.psnr,k.psnr)}${dong('Davies–Bouldin',i.db,k.db)}${dong('Silhouette',i.sil,k.sil)}
 ${acc?dong('Độ chính xác so nhãn chuẩn (%)',i.acc,k.acc):''}${dong('Số vòng lặp',i.vong,k.vong)}${dong('Thời gian (s)',i.tg,k.tg)}</table></div>
 <div class="card"><h3>Các vòng ISODATA: tách / gộp / loại cụm</h3><table><tr><th>Vòng</th><th>Số cụm</th><th>SSE (triệu)</th><th>Sự kiện</th></tr>
 ${d.lich_su.map(h=>`<tr><td>${h.vong}</td><td>${h.K}</td><td>${so(h.sse)}</td><td>${h.su_kien}</td></tr>`).join('')}</table></div></div>

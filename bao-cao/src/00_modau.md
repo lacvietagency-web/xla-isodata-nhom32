@@ -18,7 +18,7 @@ Thuật toán phân cụm hay được dạy nhất là K-Means. K-Means có nh�
 
 ### Yêu cầu của đề tài
 
-Đề 28 trong bộ đề thi kết thúc học phần có tên **"Phân cụm ảnh bằng thuật toán ISODATA"**, với yêu cầu: *cài đặt các bước gán cụm và cập nhật tâm; mô phỏng cơ chế tách hoặc gộp cụm ở mức cơ bản; kết hợp histogram để phân tích các cụm và so sánh với K-Means trên cùng tập ảnh.* Nhóm tách yêu cầu này thành bốn việc cụ thể ở Bảng[yeucau].
+Đề 28 trong bộ đề thi kết thúc học phần có tên "Phân cụm ảnh bằng thuật toán ISODATA", với yêu cầu: *cài đặt các bước gán cụm và cập nhật tâm; mô phỏng cơ chế tách hoặc gộp cụm ở mức cơ bản; kết hợp histogram để phân tích các cụm và so sánh với K-Means trên cùng tập ảnh.* Nhóm tách yêu cầu này thành bốn việc cụ thể ở Bảng[yeucau].
 
 **Bảng[yeucau]: Các yêu cầu của đề 28 và cách nhóm thực hiện**
 
@@ -50,7 +50,7 @@ Nhóm 32 gồm hai thành viên, thuộc lớp học phần Xử lý ảnh và t
 | :---: | :--- | :--- | :--- | :--- |
 | 1 | Trịnh Hoàng Thành | 20231337 | Trưởng nhóm | Cài đặt ISODATA: gán cụm, cập nhật tâm, tách, gộp, loại cụm và điều kiện dừng; thực nghiệm số tâm khởi tạo, ngưỡng tách và ảnh tổng hợp có nhãn (TN2, TN3, TN4); làm web demo; viết Chương 2, Chương 3; đưa mã nguồn lên GitHub |
 | 2 | Bùi Huy Hùng | 20231645 | Thành viên | Tìm hiểu cơ sở lý thuyết; cài đặt K-Means và các chỉ số đánh giá (PSNR, Davies–Bouldin, Silhouette, độ chính xác); chuẩn bị tập ảnh; phân tích histogram; thực nghiệm so sánh trên cùng tập ảnh (TN1); viết Mở đầu, Chương 1 |
-| | Cả nhóm | | | Thống nhất tham số, kiểm tra chéo kết quả, viết Kết luận, chuẩn bị slide và trình bày |
+| | Cả nhóm | | | Thống nhất tham số, kiểm tra chéo kết quả, viết Kết luận, chuẩn bị nội dung trình bày |
 
 Tiến độ: nhóm báo cáo tiến độ giữa kỳ ngày 17/11/2026 với phần cài đặt đã chạy được và kết quả thực nghiệm sơ bộ; buổi 21/11/2026 trình bày và chạy thử trên lớp. Nửa sau học kỳ nhóm mở rộng thực nghiệm, làm web demo và viết báo cáo này.
 
@@ -58,8 +58,8 @@ Tiến độ: nhóm báo cáo tiến độ giữa kỳ ngày 17/11/2026 với ph
 
 Ngoài Mở đầu và Kết luận, báo cáo gồm ba chương:
 
-- **Chương 1. Cơ sở lý thuyết:** biểu diễn ảnh màu, phân vùng ảnh bằng phân cụm, thuật toán K-Means và ISODATA, histogram và các chỉ số đánh giá phân cụm, công cụ lập trình.
-- **Chương 2. Xây dựng chương trình:** bài toán và chức năng, sơ đồ khối, cách cài đặt từng bước của hai thuật toán, phân tích histogram, chỉ số đánh giá, chương trình thực nghiệm và web demo.
-- **Chương 3. Thực nghiệm:** môi trường, tập dữ liệu, bốn thực nghiệm so sánh và phân tích kết quả.
+- Chương 1. Cơ sở lý thuyết: biểu diễn ảnh màu, phân vùng ảnh bằng phân cụm, thuật toán K-Means và ISODATA, histogram và các chỉ số đánh giá phân cụm, công cụ lập trình.
+- Chương 2. Xây dựng chương trình: bài toán và chức năng, sơ đồ khối, cách cài đặt từng bước của hai thuật toán, phân tích histogram, chỉ số đánh giá, chương trình thực nghiệm và web demo.
+- Chương 3. Thực nghiệm: môi trường, tập dữ liệu, bốn thực nghiệm so sánh và phân tích kết quả.
 
 Phụ lục gồm đường dẫn mã nguồn trên GitHub, hướng dẫn chạy chương trình và mã nguồn phần lõi thuật toán.

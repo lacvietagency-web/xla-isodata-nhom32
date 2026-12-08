@@ -157,7 +157,7 @@ li p, td p, th p, figcaption p {{ text-indent: 0; }}
 h1 {{ font-size: 14pt; text-align: center; text-transform: uppercase; margin: 0 0 18pt; break-before: page; line-height: 1.4; }}
 h2 {{ font-size: 13pt; margin: 14pt 0 6pt; break-after: avoid; }}
 h3 {{ font-size: 13pt; font-style: italic; margin: 10pt 0 4pt; break-after: avoid; }}
-ul, ol {{ margin: 0 0 6pt; padding-left: 1.2cm; }} li {{ text-align: justify; margin: 0 0 3pt; }}
+ul, ol {{ margin: 0 0 6pt; padding-left: 1.2cm; }} ul {{ list-style-type: "-   "; }} ul ul {{ list-style-type: "+   "; }} li {{ text-align: justify; margin: 0 0 3pt; }}
 table {{ border-collapse: collapse; width: 100%; font-size: 11pt; line-height: 1.3; margin: 2pt 0 10pt; }}
 thead {{ display: table-header-group; }} tr {{ break-inside: avoid; }}
 th, td {{ border: 1px solid #000; padding: 3pt 5pt; vertical-align: top; }} th {{ background: #eee; }}
@@ -224,36 +224,45 @@ p_ref, p_pl = pos["heads"][H.index("TÀI LIỆU THAM KHẢO")], pos["heads"][H.i
 print(f"Nội dung chính (Mở đầu → hết Kết luận): {p_ref - 1} trang; TLTK {p_pl - p_ref} trang; phụ lục {pos['n'] - p_pl + 1} trang; tổng phần thân {pos['n']}")
 
 # ---------- bìa + phần đầu ----------
-logo = base64.b64encode((ROOT / "assets/logo.png").read_bytes()).decode()
+logo = base64.b64encode((ROOT / "assets/logo_mau.png").read_bytes()).decode()
+# Bìa theo mẫu BTL của Khoa (bài Java nhóm 24 chủ gửi 08/12): chữ đỏ, khung kép, bảng sinh viên, "Bắc Ninh – năm".
 cover = f"""
-<div class="cover">
- <div class="c-top">TRƯỜNG ĐẠI HỌC CÔNG NGHỆ ĐÔNG Á<br><b>KHOA CÔNG NGHỆ THÔNG TIN</b><div class="c-sep">---------- &#10022; ----------</div></div>
- <img class="c-logo" src="data:image/png;base64,{logo}">
- <div class="c-kind">BÁO CÁO BÀI TẬP LỚN</div>
- <div class="c-sub">HỌC PHẦN: XỬ LÝ ẢNH VÀ THỊ GIÁC MÁY TÍNH<br>Mã học phần: IT3243 &nbsp;·&nbsp; Mã đề thi: 28</div>
- <div class="c-de">ĐỀ TÀI:</div>
- <div class="c-title">PHÂN CỤM ẢNH BẰNG THUẬT TOÁN ISODATA</div>
- <table class="c-info">
-  <tr><td>Giảng viên</td><td>: ThS. Đặng Khánh Trung</td></tr>
-  <tr><td>Lớp học phần</td><td>: N06</td></tr>
-  <tr><td>Nhóm</td><td>: 32</td></tr>
-  <tr><td>Sinh viên thực hiện</td><td>: Trịnh Hoàng Thành – 20231337 (trưởng nhóm)</td></tr>
-  <tr><td></td><td>&nbsp; Bùi Huy Hùng – 20231645</td></tr>
- </table>
- <div class="c-bottom">Hà Nội, tháng 12 năm 2026</div>
-</div>"""
+<div class="frame"><div class="inner">
+ <div class="c1">TRƯỜNG ĐẠI HỌC CÔNG NGHỆ ĐÔNG Á</div>
+ <div class="c2 red b">KHOA CÔNG NGHỆ THÔNG TIN</div><div class="ul"></div>
+ <img class="logo" src="data:image/png;base64,{logo}">
+ <div class="kind red b">BÀI TẬP LỚN</div>
+ <div class="l16 b" style="margin-top:30pt">HỌC PHẦN: <span class="red">XỬ LÝ ẢNH VÀ THỊ GIÁC MÁY TÍNH</span></div>
+ <div class="l16 b red">Mã đề: 28</div>
+ <div class="l16 b red">Đề tài: Phân cụm ảnh bằng thuật toán ISODATA</div>
+ <div class="l16 b">LỚP TÍN CHỈ: Xử lý ảnh và thị giác máy tính-1-1-26(N06)</div>
+ <div class="blk">
+  <div class="b" style="margin-top:34pt"><span style="font-size:14pt">Giảng viên hướng dẫn: </span><span class="red" style="font-size:16pt">ThS. Đặng Khánh Trung</span></div>
+  <div class="b" style="font-size:14pt;margin-top:20pt">Danh sách sinh viên thực hiện: Nhóm 32</div>
+  <table class="sv"><colgroup><col style="width:28pt"><col style="width:104pt"><col style="width:161pt"><col style="width:116pt"></colgroup>
+   <tr><th>TT</th><th>Mã sinh viên</th><th>Sinh viên thực hiện</th><th>Lớp hành chính</th></tr>
+   <tr><td class="c">1</td><td>20231337</td><td>Trịnh Hoàng Thành</td><td>DCCNTT14.4</td></tr>
+   <tr><td class="c">2</td><td>20231645</td><td>Bùi Huy Hùng</td><td>DCCNTT14.5</td></tr>
+  </table>
+ </div>
+ <div class="b" style="font-size:13pt;margin-top:36pt">Bắc Ninh – <span class="red">2026</span></div>
+</div></div>"""
 COVER_CSS = """
-@page { margin: 1.5cm 1.5cm 1.5cm 2.5cm; }
-.cover { border: 3px double #000; height: 26.3cm; box-sizing: border-box; padding: 1cm 1.2cm; text-align: center; display: flex; flex-direction: column; align-items: center; }
-.c-top { font-size: 13pt; line-height: 1.4; } .c-sep { margin-top: 2pt; }
-.c-logo { width: 4.2cm; margin: 0.8cm 0 0.6cm; }
-.c-kind { font-size: 22pt; font-weight: bold; margin-bottom: 8pt; }
-.c-sub { font-size: 13pt; font-weight: bold; line-height: 1.5; }
-.c-de { margin-top: 1.2cm; font-size: 13pt; font-weight: bold; text-decoration: underline; }
-.c-title { font-size: 18pt; font-weight: bold; line-height: 1.45; margin: 8pt 0.4cm 0; }
-.c-info { border: 0; width: auto; margin: 1.6cm auto 0; font-size: 13pt; line-height: 1.5; }
-.c-info td { border: 0; padding: 1pt 4pt; text-align: left; }
-.c-bottom { margin-top: auto; font-size: 13pt; font-style: italic; }
+@page { size: A4; margin: 0; }
+body { margin: 0; }
+.frame { position: absolute; top: 24pt; left: 24pt; right: 24pt; bottom: 24pt; border: 0.75pt solid #000; padding: 2pt; }
+.inner { height: 100%; box-sizing: border-box; border: 2.25pt solid #000; padding-top: 52pt; text-align: center; text-indent: 0; line-height: 1.15; }
+.inner div { text-indent: 0; }
+.red { color: #ff0000; } .b { font-weight: bold; }
+.c1 { font-size: 13pt; } .c2 { font-size: 13pt; margin-top: 12pt; }
+.ul { width: 132pt; margin: 3pt auto 0; border-top: 0.75pt solid #000; }
+.logo { width: 104pt; height: 104pt; margin-top: 18pt; }
+.kind { font-size: 24pt; margin-top: 26pt; }
+.l16 { font-size: 16pt; margin-top: 24pt; padding: 0 20pt; }
+.blk { width: 409pt; margin: 0 auto; text-align: left; } .blk > div { padding-left: 5pt; }
+table.sv { width: 409pt; table-layout: fixed; border-collapse: collapse; margin: 18pt 0 0; font-size: 13pt; }
+table.sv th, table.sv td { border: 0.75pt solid #000; height: 31pt; padding: 0 6pt; vertical-align: middle; text-indent: 0; }
+table.sv th { text-align: center; font-weight: bold; background: none; } table.sv td.c { text-align: center; padding: 0; }
 """
 render(html_doc(cover, COVER_CSS), OUT / "cover.pdf", False)
 
@@ -272,17 +281,17 @@ KH = [("K", "Số cụm mong muốn, dùng để định hướng tách và gộ
       ("L", "Số cặp cụm gộp tối đa trong một vòng"), ("N", "Số điểm ảnh"), ("z<sub>j</sub>, N<sub>j</sub>", "Tâm và số điểm của cụm j"),
       ("D<sub>j</sub>, D", "Khoảng cách trung bình tới tâm trong cụm j, và trung bình của toàn ảnh"),
       ("σ<sub>max</sub>", "Độ lệch chuẩn lớn nhất theo các kênh màu của một cụm"), ("Y", "Mức xám, Y = 0,299R + 0,587G + 0,114B"),
-      ("CIELAB", "Không gian màu CIE L*a*b*"), ("CPU", "Central Processing Unit – Bộ xử lý trung tâm"),
+      ("CIELAB", "Không gian màu CIE L*a*b*"), ("CPU", "Central Processing Unit (bộ xử lý trung tâm)"),
       ("DB", "Chỉ số Davies–Bouldin"), ("ISO, KM", "ISODATA, K-Means (trong các bảng kết quả)"),
-      ("ISODATA", "Iterative Self-Organizing Data Analysis Technique"), ("MSE", "Mean Squared Error – Sai số bình phương trung bình"),
-      ("PSNR", "Peak Signal-to-Noise Ratio – Tỉ số tín hiệu đỉnh trên nhiễu"), ("RGB, BGR", "Thứ tự kênh màu Đỏ – Lục – Lam và Lam – Lục – Đỏ"),
-      ("Sil", "Hệ số Silhouette"), ("SSE", "Sum of Squared Errors – Tổng bình phương sai số"), ("TN1 … TN4", "Thực nghiệm 1 đến 4")]
+      ("ISODATA", "Iterative Self-Organizing Data Analysis Technique"), ("MSE", "Mean Squared Error (sai số bình phương trung bình)"),
+      ("PSNR", "Peak Signal-to-Noise Ratio (tỉ số tín hiệu đỉnh trên nhiễu)"), ("RGB, BGR", "Thứ tự kênh màu đỏ, lục, lam và lam, lục, đỏ"),
+      ("Sil", "Hệ số Silhouette"), ("SSE", "Sum of Squared Errors (tổng bình phương sai số)"), ("TN1 đến TN4", "Thực nghiệm 1 đến thực nghiệm 4")]
 kh = "<table><thead><tr><th style='width:3.5cm'>Ký hiệu, từ viết tắt</th><th>Ý nghĩa</th></tr></thead><tbody>" + "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in KH) + "</tbody></table>"
 loi_cam_on = """<h1>LỜI CẢM ƠN</h1>
 <p>Nhóm em xin chân thành cảm ơn thầy ThS. Đặng Khánh Trung, giảng viên học phần Xử lý ảnh và thị giác máy tính, đã hướng dẫn nhóm trong các buổi học và buổi báo cáo tiến độ giữa kỳ. Những kiến thức về phân vùng ảnh và phân cụm trong học phần là nền tảng để nhóm thực hiện đề tài này.</p>
 <p>Nhóm em cũng xin cảm ơn các thầy cô Khoa Công nghệ thông tin, Trường Đại học Công nghệ Đông Á đã truyền đạt kiến thức trong suốt quá trình học tập.</p>
 <p>Do thời gian và kinh nghiệm còn hạn chế, báo cáo không tránh khỏi thiếu sót. Nhóm em rất mong nhận được ý kiến đóng góp của thầy để đề tài được hoàn thiện hơn.</p>
-<p style="text-align:right;text-indent:0;margin-top:18pt"><i>Hà Nội, tháng 12 năm 2026</i><br>Nhóm sinh viên thực hiện<br><b>Trịnh Hoàng Thành – Bùi Huy Hùng</b></p>"""
+<p style="text-align:right;text-indent:0;margin-top:18pt"><i>Bắc Ninh, tháng 12 năm 2026</i><br>Nhóm sinh viên thực hiện<br><b>Trịnh Hoàng Thành<br>Bùi Huy Hùng</b></p>"""
 FRONT_CSS = """
 h1 { break-before: page; } h1:first-of-type { break-before: auto; }
 .toc { display: flex; align-items: baseline; text-indent: 0; font-size: 13pt; line-height: 1.45; }
