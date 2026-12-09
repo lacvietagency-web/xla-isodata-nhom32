@@ -26,7 +26,7 @@ FINAL = NOP / "28_Nhom32_BaiThi.pdf"
 GITHUB = "https://github.com/lacvietagency-web/xla-isodata-nhom32"
 FILES = ["00_modau.md", "c1.md", "c2.md", "c3.md", "ketluan.md", "tltk.md", "phuluc.md"]
 IMGS = {"IMG/fig/": ROOT / "assets/fig", "IMG/res/": ROOT / "assets/res"}
-MAXH = {"luu_do_isodata.png": "20cm", "so_do_khoi.png": "14cm", "tn2_k_khoi_tao.png": "7.5cm", "tn3_nguong.png": "5.2cm", "tn4_anh_tong_hop.png": "6.5cm", "hoi_tu_": "7cm", "demo_": "9cm", "phan_cum_": "4.5cm"}
+MAXH = {"luu_do_isodata.png": "20cm", "so_do_khoi.png": "13cm", "tn2_k_khoi_tao.png": "7.5cm", "tn3_nguong.png": "5.2cm", "tn4_anh_tong_hop.png": "6.5cm", "hoi_tu_astronaut": "4.6cm", "hoi_tu_": "7cm", "demo_": "7.5cm", "phan_cum_": "4.5cm", "tn5_luoi_that_2": "9.3cm", "tn5_luoi_that_3": "9.3cm", "tn5_luoi_tong_hop_2": "9.3cm", "tn5_luoi_tong_hop_3": "9.3cm"}
 
 md = "\n\n".join((SRC / f).read_text(encoding="utf-8") for f in FILES)
 md = md.replace("{{GITHUB}}", GITHUB)
@@ -305,9 +305,9 @@ loi_cam_on = """<h1>LỜI CẢM ƠN</h1>
 <p style="text-align:right;text-indent:0;margin-top:18pt"><i>Bắc Ninh, tháng 12 năm 2026</i><br>Nhóm sinh viên thực hiện<br><b>Trịnh Hoàng Thành<br>Bùi Huy Hùng</b></p>"""
 FRONT_CSS = """
 h1 { break-before: page; } h1:first-of-type { break-before: auto; }
-.toc { position: relative; text-indent: 0; text-align: left; font-size: 13pt; line-height: 1.45; padding-right: 1.1cm; break-inside: avoid; }
+.toc { position: relative; text-indent: 0; text-align: left; font-size: 13pt; line-height: 1.38; padding-right: 1.1cm; break-inside: avoid; }
 .toc .t { position: relative; z-index: 1; background: #fff; padding-right: 3pt; }
-.toc .d { position: absolute; left: 0; right: 1.1cm; bottom: 0; height: 1.45em; overflow: hidden; white-space: nowrap; }
+.toc .d { position: absolute; left: 0; right: 1.1cm; bottom: 0; height: 1.38em; overflow: hidden; white-space: nowrap; }
 .toc .d::before { content: "................................................................................................................................................................................................................................................................................................................................................................................................................"; }
 .toc .p { position: absolute; right: 0; bottom: 0; }
 .toc.l1 { font-weight: bold; margin-top: 4pt; } .toc.l2 { margin-left: 0.6cm; } .toc.l3 { margin-left: 1.4cm; font-style: italic; font-size: 12pt; }

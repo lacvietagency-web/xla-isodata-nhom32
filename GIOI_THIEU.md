@@ -78,12 +78,15 @@
   - K-Means dù biết đúng k = 5 vẫn kẹt cực tiểu cục bộ 2 trong 5 lần (60,3% và 88,9%).
   - K-Means đoán k = 3 còn 83,7%, đoán k = 8 còn 55,2%.
 - **Ngưỡng tách θS:** θS càng nhỏ thì càng nhiều cụm. Ảnh tổng hợp giữ đúng 5 cụm với mọi θS từ 20 đến 40.
+- **Chạy hàng loạt 60 ảnh (TN5, lệnh `python thuc_nghiem_hang_loat.py`, 3 phút):** chạy ít ảnh thì kết quả hai thuật toán trông giống nhau, nên nhóm em chạy thêm 30 ảnh thật (24 ảnh BSDS500 + 6 ảnh trên) và 30 ảnh tổng hợp có 3 đến 7 vùng, mỗi ảnh 5 lần.
+  - Ảnh thật: ISODATA tự chọn từ 4 đến 11 cụm tuỳ ảnh; cùng số cụm thì 26/30 ảnh PSNR lệch không quá 0,2 dB; ISODATA chậm hơn trung bình 2,3 lần.
+  - Ảnh tổng hợp: ISODATA tìm đúng số vùng cả 150/150 lần (đúng 99,93%). K-Means biết đúng k chỉ 74/150 lần đạt từ 99%, dùng chung k = 5 chỉ 15/150 lần.
 
 ## 6. Hạn chế và hướng phát triển (khoảng 30 giây)
 
 > Hạn chế nhóm em thấy được: với ảnh tự nhiên, nếu khởi tạo từ 8 tâm trở lên thì bước gộp, mỗi vòng chỉ gộp tối đa 2 cặp, không kịp giảm số cụm. Ngoài ra ISODATA chậm hơn và nhiều tham số hơn K-Means.
 >
-> Hướng tiếp theo: thử trên bộ ảnh thật có nhãn BSDS500 để đo độ chính xác trên ảnh tự nhiên, thử không gian màu Lab và HSV, thêm toạ độ điểm ảnh vào đặc trưng, và cải tiến bước gộp. Em xin hết phần trình bày, mong thầy góp ý ạ.
+> Hướng tiếp theo: dùng nhãn do người vẽ của BSDS500 để đo độ chính xác trên ảnh tự nhiên, thử không gian màu Lab và HSV, thêm toạ độ điểm ảnh vào đặc trưng, và cải tiến bước gộp. Em xin hết phần trình bày, mong thầy góp ý ạ.
 
 ## 7. Câu thầy có thể hỏi
 

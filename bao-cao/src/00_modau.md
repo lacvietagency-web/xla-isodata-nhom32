@@ -27,7 +27,7 @@ Thuật toán phân cụm hay được dạy nhất là K-Means. K-Means có nh�
 | 1 | Cài đặt bước gán cụm và cập nhật tâm | Tự viết bằng NumPy, tính khoảng cách Euclid trên giá trị màu (R, G, B) cho cả ma trận điểm ảnh một lần | Mục 2.4 |
 | 2 | Mô phỏng tách hoặc gộp cụm | Cài đủ ba cơ chế: tách cụm phân tán lớn, gộp hai cụm gần nhau, loại cụm quá nhỏ; ghi lại sự kiện ở từng vòng | Mục 2.6 |
 | 3 | Kết hợp histogram để phân tích cụm | Histogram mức xám tô theo màu từng cụm, cho cả ISODATA và K-Means | Mục 2.7, 3.5 |
-| 4 | So sánh với K-Means trên cùng tập ảnh | Tự viết K-Means; chạy cả hai thuật toán trên 7 ảnh, 5 lần khởi tạo, đo PSNR, Davies–Bouldin, Silhouette, thời gian và độ chính xác khi có nhãn | Chương 3 |
+| 4 | So sánh với K-Means trên cùng tập ảnh | Tự viết K-Means; chạy cả hai thuật toán trên 7 ảnh, sau đó chạy hàng loạt trên 60 ảnh, mỗi ảnh 5 lần khởi tạo; đo PSNR, Davies–Bouldin, Silhouette, thời gian và độ chính xác khi có nhãn | Chương 3 |
 
 ### Mục tiêu và phạm vi
 
@@ -60,6 +60,6 @@ Ngoài Mở đầu và Kết luận, báo cáo gồm ba chương:
 
 - Chương 1. Cơ sở lý thuyết: biểu diễn ảnh màu, phân vùng ảnh bằng phân cụm, thuật toán K-Means và ISODATA, histogram và các chỉ số đánh giá phân cụm, công cụ lập trình.
 - Chương 2. Xây dựng chương trình: bài toán và chức năng, sơ đồ khối, cách cài đặt từng bước của hai thuật toán, phân tích histogram, chỉ số đánh giá, chương trình thực nghiệm và web demo.
-- Chương 3. Thực nghiệm: môi trường, tập dữ liệu, bốn thực nghiệm so sánh và phân tích kết quả.
+- Chương 3. Thực nghiệm: môi trường, tập dữ liệu, năm thực nghiệm so sánh (trong đó một thực nghiệm chạy hàng loạt trên 60 ảnh) và phân tích kết quả.
 
 Phụ lục gồm đường dẫn mã nguồn trên GitHub, hướng dẫn chạy chương trình và mã nguồn phần lõi thuật toán.

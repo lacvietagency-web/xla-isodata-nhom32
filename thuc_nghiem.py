@@ -47,7 +47,7 @@ def anh_tong_hop(seed=0, nhieu=15):
 
 def tap_anh():
     ds = {}
-    for f in sorted(glob.glob("data/*")):
+    for f in sorted(glob.glob("data/*.*")):  # chỉ tệp ảnh, bỏ qua thư mục con (data/bsds500)
         ds[os.path.splitext(os.path.basename(f))[0]] = cv2.cvtColor(cv2.imread(f), cv2.COLOR_BGR2RGB)
     ds["coffee"], ds["chelsea"], ds["astronaut"] = data.coffee(), data.chelsea(), data.astronaut()
     ds = {k: thu_nho(v) for k, v in ds.items()}

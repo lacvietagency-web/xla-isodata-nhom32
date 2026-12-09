@@ -11,6 +11,7 @@ Yêu cầu của đề: cài đặt bước gán cụm và cập nhật tâm, m�
 |---|---|
 | `isodata.py` | K-Means, ISODATA và các chỉ số đánh giá (PSNR, Davies–Bouldin, Silhouette), tự cài bằng NumPy. Chạy trực tiếp để tự kiểm. |
 | `thuc_nghiem.py` | 4 thực nghiệm, ghi hình và bảng vào `results/` |
+| `thuc_nghiem_hang_loat.py` | TN5: chạy hàng loạt trên 60 ảnh (24 ảnh BSDS500 tự tải lần đầu, 6 ảnh thật của TN1, 30 ảnh tổng hợp có nhãn), ghi vào `results/hang_loat/` |
 | `data/` | 3 ảnh thầy gửi trên nhóm lớp (cam, con đường, giỏ chuối) |
 | `results/` | Kết quả: `phan_cum_*.png`, `histogram_*.png`, `hoi_tu_*.png`, `tn1_so_sanh.csv`, `tn2..tn4*.png`, `ket_qua.json` |
 | `slide/` | Slide tiến độ giữa kỳ (HTML, PDF, PPTX) và script dựng slide |
@@ -21,6 +22,7 @@ Yêu cầu của đề: cài đặt bước gán cụm và cập nhật tâm, m�
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python isodata.py        # tự kiểm: in "OK - tự kiểm isodata.py đạt"
 .venv/bin/python thuc_nghiem.py    # chạy 4 thực nghiệm, khoảng 1 phút
+.venv/bin/python thuc_nghiem_hang_loat.py   # TN5: 60 ảnh, khoảng 3 phút
 ```
 
 Ngoài 3 ảnh của thầy, tập thử dùng 3 ảnh mẫu công khai của scikit-image (coffee, chelsea, astronaut) và 1 ảnh tổng hợp có 5 vùng màu + nhiễu Gauss (có nhãn chuẩn). Ảnh được thu nhỏ còn cạnh dài 320 px.
