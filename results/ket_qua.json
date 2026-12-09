@@ -1185,12 +1185,12 @@
  },
  "tn4": [
   {
-   "phuong_phap": "ISODATA k_init=2 → K*=5",
+   "phuong_phap": "ISODATA k_init=2, tìm được K*=5",
    "K": 5,
    "acc": 0.9983854166666667
   },
   {
-   "phuong_phap": "ISODATA k_init=12 → K*=5",
+   "phuong_phap": "ISODATA k_init=12, tìm được K*=5",
    "K": 5,
    "acc": 0.9983984375
   },

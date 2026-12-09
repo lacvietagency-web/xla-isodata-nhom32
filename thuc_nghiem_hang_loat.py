@@ -136,7 +136,7 @@ def main():
 
     tong_tg = time.perf_counter() - t_bat_dau
     for ten_f, H in (("tn5_anh_that.csv", hang_that), ("tn5_tong_hop.csv", hang_th)):
-        with open(f"{OUT}/{ten_f}", "w", newline="") as f:
+        with open(f"{OUT}/{ten_f}", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=list(H[0].keys()))
             w.writeheader()
             w.writerows(H)
@@ -169,7 +169,7 @@ def main():
     fig.savefig(f"{OUT}/tn5_tong_ket.png")
     plt.close(fig)
 
-    with open(f"{OUT}/ket_qua_hang_loat.json", "w") as f:
+    with open(f"{OUT}/ket_qua_hang_loat.json", "w", encoding="utf-8") as f:
         json.dump({"tham_so": THAM_SO, "k_doan": K_DOAN, "tong_thoi_gian_s": tong_tg,
                    "anh_that": hang_that, "tong_hop": hang_th}, f, ensure_ascii=False, indent=1)
     print(f"Xong {len(hang_that)} ảnh thật + 30 ảnh tổng hợp trong {tong_tg:.0f} s -> {OUT}/")

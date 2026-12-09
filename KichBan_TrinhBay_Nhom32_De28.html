@@ -170,24 +170,24 @@
     }
     .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
-  <style>
-  :root{--n:#142B4B;--b:#2454B8;--m:#4A5A72;--o:#B9770E}
-  html{background:#F2F5FB}
-  body{max-width:860px;margin:24px auto;padding:28px 40px;background:#fff;color:var(--n);border-radius:10px;
-   font-family:"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.65;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-  header#title-block-header{display:none}
-  h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:30px 0 10px;padding-bottom:6px;border-bottom:2px solid #E3E8F0;color:var(--b)}
-  blockquote{margin:12px 0;padding:12px 18px;background:#F6F8FC;border-left:5px solid var(--b);border-radius:6px;font-size:18px}
-  blockquote p{margin:6px 0}
-  p>em:only-child{display:inline-block;background:#FFF4E0;color:var(--o);padding:3px 10px;border-radius:5px;font-style:normal;font-weight:600;font-size:15px}
-  p>em:only-child::before{content:"▶ "}
-  table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
-  th,td{border:1px solid #D5DEEC;padding:7px 9px;text-align:left;vertical-align:top}th{background:#EEF2F8;color:var(--b)}
-  code{background:#EEF2F8;padding:1px 5px;border-radius:4px;font-size:.9em}
-  ul{padding-left:22px}
-  @media(max-width:700px){body{margin:0;padding:18px 16px;border-radius:0;font-size:16px}blockquote{font-size:16.5px}table{font-size:13px}}
-  @media print{html{background:#fff}body{box-shadow:none;margin:0;max-width:none}h2{break-after:avoid}blockquote,tr{break-inside:avoid}}
-  </style>
+    <style>
+    :root{--n:#142B4B;--b:#2454B8;--m:#4A5A72;--o:#B9770E}
+    html{background:#F2F5FB}
+    body{max-width:860px;margin:24px auto;padding:28px 40px;background:#fff;color:var(--n);border-radius:10px;
+     font-family:"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.65;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+    header#title-block-header{display:none}
+    h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:30px 0 10px;padding-bottom:6px;border-bottom:2px solid #E3E8F0;color:var(--b)}
+    blockquote{margin:12px 0;padding:12px 18px;background:#F6F8FC;border-left:5px solid var(--b);border-radius:6px;font-size:18px}
+    blockquote p{margin:6px 0}
+    p>em:only-child{display:inline-block;background:#FFF4E0;color:var(--o);padding:3px 10px;border-radius:5px;font-style:normal;font-weight:600;font-size:15px}
+    p>em:only-child::before{content:"▶ "}
+    table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+    th,td{border:1px solid #D5DEEC;padding:7px 9px;text-align:left;vertical-align:top}th{background:#EEF2F8;color:var(--b)}
+    code{background:#EEF2F8;padding:1px 5px;border-radius:4px;font-size:.9em}
+    ul{padding-left:22px}
+    @media(max-width:700px){body{margin:0;padding:18px 16px;border-radius:0;font-size:16px}blockquote{font-size:16.5px}table{font-size:13px}}
+    @media print{html{background:#fff}body{box-shadow:none;margin:0;max-width:none}h2{break-after:avoid}blockquote,tr{break-inside:avoid}}
+    </style>
 </head>
 <body>
 <header id="title-block-header">
@@ -416,6 +416,19 @@ cụm.</li>
 </ul></li>
 <li><strong>Ngưỡng tách θS:</strong> θS càng nhỏ thì càng nhiều cụm. Ảnh
 tổng hợp giữ đúng 5 cụm với mọi θS từ 20 đến 40.</li>
+<li><strong>Chạy hàng loạt 60 ảnh (TN5, lệnh
+<code>python thuc_nghiem_hang_loat.py</code>, 3 phút):</strong> chạy ít
+ảnh thì kết quả hai thuật toán trông giống nhau, nên nhóm em chạy thêm
+30 ảnh thật (24 ảnh BSDS500 + 6 ảnh trên) và 30 ảnh tổng hợp có 3 đến 7
+vùng, mỗi ảnh 5 lần.
+<ul>
+<li>Ảnh thật: ISODATA tự chọn từ 4 đến 11 cụm tuỳ ảnh; cùng số cụm thì
+26/30 ảnh PSNR lệch không quá 0,2 dB; ISODATA chậm hơn trung bình 2,3
+lần.</li>
+<li>Ảnh tổng hợp: ISODATA tìm đúng số vùng cả 150/150 lần (đúng 99,93%).
+K-Means biết đúng k chỉ 74/150 lần đạt từ 99%, dùng chung k = 5 chỉ
+15/150 lần.</li>
+</ul></li>
 </ul>
 <h2 id="hạn-chế-và-hướng-phát-triển-khoảng-30-giây">6. Hạn chế và hướng
 phát triển (khoảng 30 giây)</h2>
@@ -423,9 +436,9 @@ phát triển (khoảng 30 giây)</h2>
 <p>Hạn chế nhóm em thấy được: với ảnh tự nhiên, nếu khởi tạo từ 8 tâm
 trở lên thì bước gộp, mỗi vòng chỉ gộp tối đa 2 cặp, không kịp giảm số
 cụm. Ngoài ra ISODATA chậm hơn và nhiều tham số hơn K-Means.</p>
-<p>Hướng tiếp theo: thử trên bộ ảnh thật có nhãn BSDS500 để đo độ chính
-xác trên ảnh tự nhiên, thử không gian màu Lab và HSV, thêm toạ độ điểm
-ảnh vào đặc trưng, và cải tiến bước gộp. Em xin hết phần trình bày, mong
+<p>Hướng tiếp theo: dùng nhãn do người vẽ của BSDS500 để đo độ chính xác
+trên ảnh tự nhiên, thử không gian màu Lab và HSV, thêm toạ độ điểm ảnh
+vào đặc trưng, và cải tiến bước gộp. Em xin hết phần trình bày, mong
 thầy góp ý ạ.</p>
 </blockquote>
 <h2 id="câu-thầy-có-thể-hỏi">7. Câu thầy có thể hỏi</h2>

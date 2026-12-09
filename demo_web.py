@@ -30,7 +30,7 @@ PORT = int(os.environ.get("PORT", "8765"))
 
 def tap_anh():
     ds = {"tong_hop": ("Ảnh tổng hợp 5 vùng (có nhãn chuẩn)", None)}
-    for f in sorted(os.listdir("data")):
+    for f in sorted(f for f in os.listdir("data") if os.path.isfile(os.path.join("data", f))):  # bỏ thư mục data/bsds500 của TN5
         ten = os.path.splitext(f)[0]
         ds[ten] = ({"anhcam": "Ảnh cam", "anhconduong": "Ảnh con đường",
                     "anhgiochuoi": "Ảnh giỏ chuối"}.get(ten, f), os.path.join("data", f))
@@ -93,6 +93,7 @@ def ve_hoi_tu(r_iso):
     fig, a1 = plt.subplots(figsize=(6, 2.8))
     a1.plot([h["vong"] for h in ls], [h["K"] for h in ls], "o-", color="#2454B8")
     a1.set_xlabel("vòng ISODATA")
+    a1.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
     a1.set_ylabel("số cụm", color="#2454B8")
     a2 = a1.twinx()
     a2.plot([h["vong"] for h in ls], [h["sse"] / 1e6 for h in ls], "s--", color="#C0392B")
@@ -102,17 +103,23 @@ def ve_hoi_tu(r_iso):
 
 
 def chay(p):
+    p = {k: v for k, v in p.items() if v not in ("", None)}  # ô bỏ trống thì dùng giá trị mặc định
     im = doc_anh(p.get("anh", "tong_hop"), p.get("tai_len"))
     X = im.reshape(-1, 3).astype(np.float64)
+    if len(X) < 20:
+        raise ValueError("Ảnh quá nhỏ, cần ít nhất 20 điểm ảnh")
     ts = float(p.get("theta_s", 25))
     r_iso = isodata(X, K=int(p.get("K", 6)), k_init=int(p.get("k_init", 4)), theta_n=float(p.get("theta_n", 1)) / 100,
                     theta_s=ts, theta_c=float(p.get("theta_c", ts + 5)), L=int(p.get("L", 2)), seed=int(p.get("seed", 0)))
     k_km = int(p.get("k_km") or len(r_iso["tam"]))
     r_km = kmeans(X, k_km, seed=int(p.get("seed", 0)))
 
+    def tron(v, n):  # 1 cụm thì DB, Silhouette là NaN; tách hoàn hảo thì PSNR vô cùng; JSON của trình duyệt không nhận
+        return round(v, n) if np.isfinite(v) else None
+
     def chi_so(r):
-        d = dict(K=len(r["tam"]), psnr=round(mse_psnr(X, r["nhan"], r["tam"])[1], 2),
-                 db=round(davies_bouldin(X, r["nhan"], r["tam"]), 3), sil=round(silhouette(X, r["nhan"]), 3),
+        d = dict(K=len(r["tam"]), psnr=tron(mse_psnr(X, r["nhan"], r["tam"])[1], 2),
+                 db=tron(davies_bouldin(X, r["nhan"], r["tam"]), 3), sil=tron(silhouette(X, r["nhan"]), 3),
                  vong=r["so_vong"], tg=round(r["thoi_gian"], 2))
         if p.get("anh") == "tong_hop" and not p.get("tai_len"):
             d["acc"] = round(do_chinh_xac(NHAN_CHUAN, r["nhan"].reshape(NHAN_CHUAN.shape)) * 100, 1)
@@ -223,7 +230,7 @@ DEMO = """<div class="wrap"><div class="card"><h3>Tham số</h3>
 const $=id=>document.getElementById(id);let taiLen=null;
 $('tep').onchange=e=>{const f=e.target.files[0];if(!f){taiLen=null;return}const r=new FileReader();r.onload=()=>{taiLen=r.result;$('tt').textContent='Đã chọn ảnh: '+f.name};r.readAsDataURL(f)};
 $('anh').onchange=()=>{taiLen=null;$('tep').value='';$('tt').textContent=''};
-const so=(x)=>x===undefined?'-':String(x).replace('.',',');
+const so=(x)=>x==null?'-':String(x).replace('.',',');
 async function chay(){const b=$('nut');b.disabled=true;b.textContent='Đang chạy…';
 const p={anh:$('anh').value,tai_len:taiLen};for(const k of['K','k_init','theta_s','theta_c','theta_n','L','k_km','seed'])p[k]=$(k).value;p.mau_nhan=$('mau_nhan').checked;
 try{const r=await fetch('/chay',{method:'POST',body:JSON.stringify(p)});const d=await r.json();if(d.loi){$('kq').innerHTML='<div class="card loi">Lỗi: '+d.loi+'</div>';return}ve(d)}

@@ -172,7 +172,7 @@ def main():
               f"PSNR iso {dong['iso_psnr']:.2f}±{dong['iso_psnr_std']:.2f} / km {dong['km_psnr']:.2f}±{dong['km_psnr_std']:.2f} "
               f"DB {dong['iso_db']:.3f}/{dong['km_db']:.3f} t {dong['iso_tg']:.2f}/{dong['km_tg']:.2f}s", flush=True)
     kq["tn1"] = hang
-    with open(f"{OUT}/tn1_so_sanh.csv", "w", newline="") as f:
+    with open(f"{OUT}/tn1_so_sanh.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(hang[-1].keys()))
         w.writeheader()
         w.writerows(hang)
@@ -254,7 +254,7 @@ def main():
     kq["tn4"] = tn4
     print("TN4", tn4, flush=True)
 
-    with open(f"{OUT}/ket_qua.json", "w") as f:
+    with open(f"{OUT}/ket_qua.json", "w", encoding="utf-8") as f:
         json.dump(kq, f, ensure_ascii=False, indent=1)
     print("Xong -> results/")
 
