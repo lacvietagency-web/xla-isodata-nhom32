@@ -33,7 +33,7 @@ Ngoài 3 ảnh của thầy, tập thử dùng 3 ảnh mẫu công khai của sc
 .venv/bin/python demo_web.py      # Windows: py demo_web.py
 ```
 
-Mở http://127.0.0.1:8765. Tab "Chạy thử": chọn ảnh hoặc tải ảnh lên, chỉnh K, số tâm khởi tạo, θS, θC, θN, L; bấm chạy để xem ảnh gốc / K-Means / ISODATA, bảng chỉ số, bảng các vòng tách–gộp, histogram và đồ thị hội tụ. Tab "Kịch bản trình bày" hiển thị `GIOI_THIEU.md`.
+Mở http://127.0.0.1:8765. Tab "Chạy thử": chọn ảnh hoặc tải ảnh lên, chỉnh K, số tâm khởi tạo, θS, θC, θN, L; bấm chạy để xem ảnh gốc / K-Means / ISODATA, bảng chỉ số, bảng các vòng tách–gộp, histogram và đồ thị hội tụ. 
 
 ## Tham số ISODATA
 

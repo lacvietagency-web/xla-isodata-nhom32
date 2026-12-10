@@ -1,7 +1,7 @@
 """Demo trực tiếp Đề 28 – Phân cụm ảnh bằng ISODATA, so sánh K-Means.
 
 Chạy:  .venv/bin/python demo_web.py   (hoặc trên Windows: py demo_web.py)
-Mở:    http://127.0.0.1:8765          (trang "Kịch bản trình bày" ở /kich-ban)
+Mở:    http://127.0.0.1:8765          (cổng bận thì tự lấy cổng kế tiếp)
 Thuật toán dùng đúng isodata.py của bài; trang web chỉ là giao diện.
 """
 import base64
@@ -10,7 +10,6 @@ import html
 import io
 import json
 import os
-import shutil
 import subprocess
 import sys
 import threading
@@ -151,21 +150,7 @@ def chay(p):
     }
 
 
-def kich_ban_html():
-    if os.path.exists(KB):  # bản HTML dựng sẵn, máy không có pandoc vẫn xem đẹp
-        return f'<iframe src="/tep/{KB}" style="width:100%;height:84vh;border:0;border-radius:10px;background:#fff"></iframe>'
-    md = open("GIOI_THIEU.md", encoding="utf-8").read()
-    pandoc = shutil.which("pandoc") or "/opt/lucifer-agent/venv/lib/python3.12/site-packages/pypandoc/files/pandoc"
-    try:
-        return '<article class="kb">' + subprocess.run([pandoc, "-f", "markdown", "-t", "html"], input=md, capture_output=True,
-                                                     text=True, timeout=20, check=True).stdout + "</article>"
-    except Exception:
-        return '<article class="kb"><pre>' + html.escape(md) + "</pre></article>"
-
-
-KB = "KichBan_TrinhBay_Nhom32_De28.html"
-TABS = [("/", "Chạy thử 1 ảnh"), ("/hang-loat", "Chạy 60 ảnh (TN5)"), ("/thuc-nghiem", "Thực nghiệm 1 đến 4"),
-        ("/kich-ban", "Kịch bản trình bày")]
+TABS = [("/", "Chạy thử 1 ảnh"), ("/hang-loat", "Chạy 60 ảnh (TN5)"), ("/thuc-nghiem", "Thực nghiệm 1 đến 4")]
 TN = {"tn5": ("thuc_nghiem_hang_loat.py", 61), "tn14": ("thuc_nghiem.py", 19)}  # tệp chạy, số dòng in ra (để tính %)
 DANG_CHAY = {}
 
@@ -271,16 +256,14 @@ class H(BaseHTTPRequestHandler):
         duong = urllib.parse.unquote(urllib.parse.urlparse(self.path).path)
         html_ = "text/html; charset=utf-8"
         try:
-            if duong.startswith("/tep/"):  # chỉ cho tải tệp trong results/ và kịch bản
+            if duong.startswith("/tep/"):  # chỉ cho tải tệp trong results/
                 f = os.path.normpath(duong[5:])
-                if not (f == KB or f.startswith("results" + os.sep)) or not os.path.isfile(f):
+                if not f.startswith("results" + os.sep) or not os.path.isfile(f):
                     return self._gui(404, "text/plain", "không có")
-                loai = {".png": "image/png", ".html": html_, ".csv": "text/csv; charset=utf-8"}.get(os.path.splitext(f)[1], "application/octet-stream")
+                loai = {".png": "image/png", ".csv": "text/csv; charset=utf-8"}.get(os.path.splitext(f)[1], "application/octet-stream")
                 return self._gui(200, loai, open(f, "rb").read())
             if duong.startswith("/tien-do/"):
                 return self._gui(200, "application/json", json.dumps(tien_do(duong[9:]), ensure_ascii=False))
-            if duong == "/kich-ban":
-                return self._gui(200, html_, trang(kich_ban_html(), duong))
             if duong == "/hang-loat":
                 return self._gui(200, html_, trang(trang_tn5(), duong))
             if duong == "/thuc-nghiem":
@@ -311,11 +294,11 @@ KHUNG = """<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name
 header{background:var(--n);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 header h1{font-size:19px;margin:0;font-weight:600}header nav a{color:#C9D6EA;text-decoration:none;margin-right:16px;padding-bottom:4px}
 header nav a.on{color:#fff;border-bottom:3px solid #F5BA6E}
-main{padding:20px 24px;max-width:1400px;margin:auto}.wrap{display:grid;grid-template-columns:300px 1fr;gap:20px}
+main{padding:20px 28px;max-width:1700px;margin:auto}.wrap{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:1fr}}
 .card{background:#fff;border-radius:10px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 label{display:block;font-size:13px;color:var(--m);margin:10px 0 4px}select,input{width:100%;padding:7px 8px;border:1px solid #CBD3E1;border-radius:6px;font-size:14px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.row2 label{white-space:nowrap}
 button{margin-top:14px;width:100%;padding:10px;background:var(--b);color:#fff;border:0;border-radius:7px;font-size:15px;cursor:pointer}
 button:disabled{opacity:.6}.hint{font-size:12px;color:var(--m);margin-top:6px;line-height:1.45}
 .anh3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.anh3 figure{margin:0}.anh3 img{width:100%;border-radius:6px;image-rendering:pixelated}
@@ -333,18 +316,18 @@ DEMO = """<div class="wrap"><div class="card"><h3>Tham số</h3>
 <label>Ảnh đầu vào</label><select id="anh">{{ANH}}</select>
 <label>Hoặc tải ảnh khác lên</label><input type="file" id="tep" accept="image/*">
 <div class="row2"><div><label>K mong muốn</label><input id="K" type="number" value="6" min="2" max="20"></div>
-<div><label>Số tâm khởi tạo</label><input id="k_init" type="number" value="4" min="1" max="20"></div></div>
-<div class="row2"><div><label>θS (ngưỡng tách)</label><input id="theta_s" type="number" value="25" min="5" max="80"></div>
-<div><label>θC (ngưỡng gộp)</label><input id="theta_c" type="number" value="30" min="5" max="90"></div></div>
-<div class="row2"><div><label>θN (cụm tối thiểu, %)</label><input id="theta_n" type="number" value="1" step="0.5" min="0.1" max="10"></div>
-<div><label>L (số cặp gộp mỗi vòng)</label><input id="L" type="number" value="2" min="1" max="5"></div></div>
-<div class="row2"><div><label>k cho K-Means (trống = K*)</label><input id="k_km" type="number" min="2" max="20"></div>
-<div><label>Seed khởi tạo</label><input id="seed" type="number" value="0" min="0"></div></div>
+<div><label>Số tâm ban đầu</label><input id="k_init" type="number" value="4" min="1" max="20"></div></div>
+<div class="row2"><div><label>θS ngưỡng tách</label><input id="theta_s" type="number" value="25" min="5" max="80"></div>
+<div><label>θC ngưỡng gộp</label><input id="theta_c" type="number" value="30" min="5" max="90"></div></div>
+<div class="row2"><div><label>θN cụm nhỏ nhất (%)</label><input id="theta_n" type="number" value="1" step="0.5" min="0.1" max="10"></div>
+<div><label>L cặp gộp mỗi vòng</label><input id="L" type="number" value="2" min="1" max="5"></div></div>
+<div class="row2"><div><label>k cho K-Means</label><input id="k_km" type="number" min="2" max="20" placeholder="trống = K*"></div>
+<div><label>Seed</label><input id="seed" type="number" value="0" min="0"></div></div>
 <label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:#142B4B;font-size:14px"><input id="mau_nhan" type="checkbox" style="width:auto"> Tô mỗi cụm một màu</label>
 <button id="nut" onclick="chay()">Chạy ISODATA và K-Means</button>
 <div class="hint">Ảnh được thu nhỏ cạnh dài 320 px như trong thực nghiệm. K-Means mặc định dùng đúng số cụm K* mà ISODATA tìm được để so sánh công bằng.</div>
 <div id="tt" class="hint"></div></div>
-<div id="kq"><div class="card hint">Chọn ảnh và bấm “Chạy” để xem kết quả.</div></div></div>
+<div id="kq"><div class="card hint">Đang chạy ảnh mặc định…</div></div></div>
 <script>
 const $=id=>document.getElementById(id);let taiLen=null;
 $('tep').onchange=e=>{const f=e.target.files[0];if(!f){taiLen=null;return}const r=new FileReader();r.onload=()=>{taiLen=r.result;$('tt').textContent='Đã chọn ảnh: '+f.name};r.readAsDataURL(f)};
@@ -366,10 +349,17 @@ ${d.lich_su.map(h=>`<tr><td>${h.vong}</td><td>${h.K}</td><td>${so(h.sse)}</td><t
 <div class="grid2" style="margin-top:16px"><div class="card"><h3>Histogram mức xám tô theo cụm</h3><img class="full" src="${d.hist}"></div>
 <div class="card"><h3>Hội tụ của ISODATA</h3><img class="full" src="${d.hoi_tu}"><h3 style="margin-top:12px">Các cụm ISODATA tìm được</h3>
 <table><tr><th>Cụm</th><th>Màu tâm (R, G, B)</th><th>Tỉ lệ điểm ảnh</th></tr>${d.cum.map((c,j)=>`<tr><td>${j+1}</td><td><span class="sw" style="background:${c.mau}"></span>(${c.rgb.join(', ')})</td><td>${so(c.ti_le)}%</td></tr>`).join('')}</table></div></div>`}
+chay();
 </script>"""
 
 if __name__ == "__main__":
-    print(f"Demo Đề 28: http://127.0.0.1:{PORT}  (Ctrl+C để dừng)")
+    for cong in range(PORT, PORT + 20):  # cổng bận (bản cũ còn mở) thì lấy cổng kế tiếp
+        try:
+            may = ThreadingHTTPServer(("127.0.0.1", cong), H)
+            break
+        except OSError:
+            continue
+    print(f"Giao diện Đề 28: http://127.0.0.1:{cong}  (đóng cửa sổ này để tắt)")
     if "--mo" in sys.argv:  # tệp .bat truyền --mo để tự mở trình duyệt
-        threading.Timer(1.5, lambda: webbrowser.open(f"http://127.0.0.1:{PORT}")).start()
-    ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
+        threading.Timer(1.5, lambda: webbrowser.open(f"http://127.0.0.1:{cong}")).start()
+    may.serve_forever()
