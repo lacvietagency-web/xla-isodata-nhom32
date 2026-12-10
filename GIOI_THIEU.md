@@ -40,13 +40,13 @@
 
 ## 4. Chạy thử trực tiếp (khoảng 3 phút)
 
-*Mở trang demo, tab “Chạy thử”.*
+*Bấm đúp `2_MO_GIAO_DIEN.bat`, trình duyệt tự mở, tab “Chạy thử 1 ảnh”. Mẹo: nếu muốn chạy trực tiếp 60 ảnh, sang tab “Chạy 60 ảnh (TN5)” bấm “Chạy lại 60 ảnh” ngay từ đầu buổi rồi quay lại đây; máy chạy nền 3 đến 5 phút, tới Lần 4 là xong.*
 
 **Lần 1 – ảnh tổng hợp có nhãn chuẩn.** *Chọn “Ảnh tổng hợp 5 vùng”, giữ tham số mặc định, bấm Chạy.*
 
 > Đây là ảnh nhóm em tự tạo, có 5 vùng màu và nhiễu, nên biết trước đáp án là 5 cụm. Khởi tạo 4 tâm, ISODATA tự tìm ra đúng 5 cụm, đúng 99,8% điểm ảnh. Bảng bên phải là từng vòng lặp: vòng nào tách, vòng nào gộp, số cụm thay đổi thế nào.
 
-*Đổi “Số tâm khởi tạo” thành 12, bấm Chạy.*
+*Đổi “Số tâm ban đầu” thành 12, bấm Chạy.*
 
 > Khởi tạo 12 tâm, thuật toán gộp dần và vẫn về đúng 5 cụm.
 
@@ -68,6 +68,20 @@
 
 > Đây là histogram mức xám, mỗi cột được tô theo màu tâm cụm. Nhìn vào đây thấy mỗi cụm chiếm một dải sáng. Chỗ hai cụm chồng lên nhau là hai cụm khác nhau về sắc màu chứ không khác về độ sáng.
 
+**Lần 4 – chạy hàng loạt 60 ảnh, phần thầy yêu cầu bổ sung.** *Sang tab “Chạy 60 ảnh (TN5)”.*
+
+> Ở buổi giữa kỳ thầy nhận xét chạy ít ảnh thì kết quả hai thuật toán trông tương đồng. Nhóm em bổ sung thực nghiệm 5: chạy một lần 60 ảnh, mỗi ảnh 5 lần khởi tạo khác nhau. Gồm 30 ảnh thật, là 6 ảnh cũ và 24 ảnh của bộ ảnh chuẩn BSDS500, và 30 ảnh tổng hợp có đáp án, mỗi ảnh 3 đến 7 vùng màu.
+
+*Chỉ vào bảng tóm tắt trên cùng.*
+
+> Với ảnh thật, ISODATA tự chọn số cụm từ 4 đến 11 tùy ảnh. Cho K-Means cùng số cụm đó thì 26 trên 30 ảnh có PSNR lệch không quá 0,2 dB. Vì vậy nhìn bằng mắt hai bên gần như giống nhau, đúng như thầy nhận xét, nên phải dựa vào số liệu. ISODATA chậm hơn trung bình 2,28 lần.
+>
+> Với ảnh tổng hợp có đáp án thì khác biệt rõ: ISODATA tìm đúng số vùng 150 trên 150 lần chạy, đúng trung bình 99,93%. K-Means dù được cho đúng số vùng chỉ 74 trên 150 lần đạt từ 99% trở lên, còn lại kẹt cực tiểu cục bộ. Nếu cho K-Means cùng k bằng 5 cho mọi ảnh thì chỉ 15 trên 150 lần đạt.
+
+*Kéo xuống lưới ảnh tổng hợp.*
+
+> Ở lưới này thầy thấy K-Means bị lốm đốm hoặc gộp nhầm hai vùng, còn ISODATA ra đúng các vùng. Bảng bên phải là số liệu từng ảnh thật.
+
 ## 5. Kết quả thực nghiệm (khoảng 1 phút)
 
 > Nhóm em chạy 4 thực nghiệm trên 7 ảnh: 3 ảnh thầy gửi, 3 ảnh mẫu công khai của thư viện scikit-image và 1 ảnh tổng hợp có nhãn. Mỗi ảnh chạy 5 lần với 5 cách khởi tạo khác nhau.
@@ -78,7 +92,7 @@
   - K-Means dù biết đúng k = 5 vẫn kẹt cực tiểu cục bộ 2 trong 5 lần (60,3% và 88,9%).
   - K-Means đoán k = 3 còn 83,7%, đoán k = 8 còn 55,2%.
 - **Ngưỡng tách θS:** θS càng nhỏ thì càng nhiều cụm. Ảnh tổng hợp giữ đúng 5 cụm với mọi θS từ 20 đến 40.
-- **Chạy hàng loạt 60 ảnh (TN5, lệnh `python thuc_nghiem_hang_loat.py`, 3 phút):** chạy ít ảnh thì kết quả hai thuật toán trông giống nhau, nên nhóm em chạy thêm 30 ảnh thật (24 ảnh BSDS500 + 6 ảnh trên) và 30 ảnh tổng hợp có 3 đến 7 vùng, mỗi ảnh 5 lần.
+- **Chạy hàng loạt 60 ảnh (TN5, tab “Chạy 60 ảnh”, 3 đến 5 phút):** chạy ít ảnh thì kết quả hai thuật toán trông giống nhau, nên nhóm em chạy thêm 30 ảnh thật (24 ảnh BSDS500 + 6 ảnh trên) và 30 ảnh tổng hợp có 3 đến 7 vùng, mỗi ảnh 5 lần.
   - Ảnh thật: ISODATA tự chọn từ 4 đến 11 cụm tuỳ ảnh; cùng số cụm thì 26/30 ảnh PSNR lệch không quá 0,2 dB; ISODATA chậm hơn trung bình 2,3 lần.
   - Ảnh tổng hợp: ISODATA tìm đúng số vùng cả 150/150 lần (đúng 99,93%). K-Means biết đúng k chỉ 74/150 lần đạt từ 99%, dùng chung k = 5 chỉ 15/150 lần.
 
