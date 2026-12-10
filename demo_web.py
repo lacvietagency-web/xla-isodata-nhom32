@@ -5,12 +5,17 @@ Mở:    http://127.0.0.1:8765          (trang "Kịch bản trình bày" ở /k
 Thuật toán dùng đúng isodata.py của bài; trang web chỉ là giao diện.
 """
 import base64
+import csv
 import html
 import io
 import json
 import os
 import shutil
 import subprocess
+import sys
+import threading
+import urllib.parse
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import cv2
@@ -147,13 +152,110 @@ def chay(p):
 
 
 def kich_ban_html():
+    if os.path.exists(KB):  # bản HTML dựng sẵn, máy không có pandoc vẫn xem đẹp
+        return f'<iframe src="/tep/{KB}" style="width:100%;height:84vh;border:0;border-radius:10px;background:#fff"></iframe>'
     md = open("GIOI_THIEU.md", encoding="utf-8").read()
     pandoc = shutil.which("pandoc") or "/opt/lucifer-agent/venv/lib/python3.12/site-packages/pypandoc/files/pandoc"
     try:
-        return subprocess.run([pandoc, "-f", "markdown", "-t", "html"], input=md, capture_output=True, text=True,
-                              timeout=20, check=True).stdout
+        return '<article class="kb">' + subprocess.run([pandoc, "-f", "markdown", "-t", "html"], input=md, capture_output=True,
+                                                     text=True, timeout=20, check=True).stdout + "</article>"
     except Exception:
-        return "<pre>" + html.escape(md) + "</pre>"
+        return '<article class="kb"><pre>' + html.escape(md) + "</pre></article>"
+
+
+KB = "KichBan_TrinhBay_Nhom32_De28.html"
+TABS = [("/", "Chạy thử 1 ảnh"), ("/hang-loat", "Chạy 60 ảnh (TN5)"), ("/thuc-nghiem", "Thực nghiệm 1 đến 4"),
+        ("/kich-ban", "Kịch bản trình bày")]
+TN = {"tn5": ("thuc_nghiem_hang_loat.py", 61), "tn14": ("thuc_nghiem.py", 19)}  # tệp chạy, số dòng in ra (để tính %)
+DANG_CHAY = {}
+
+
+def trang(than, duong):
+    nav = "".join(f'<a class="{"on" if d == duong else ""}" href="{d}">{t}</a>' for d, t in TABS)
+    return KHUNG.replace("{{NAV}}", nav).replace("{{THAN}}", than)
+
+
+def chay_tn(ma):
+    p = DANG_CHAY.get(ma)
+    if p and p.poll() is None:
+        return
+    log = open(f"results/{ma}_chay.log", "w", encoding="utf-8")
+    DANG_CHAY[ma] = subprocess.Popen([sys.executable, TN[ma][0]], stdout=log, stderr=subprocess.STDOUT,
+                                     env={**os.environ, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1", "MPLBACKEND": "Agg"})
+
+
+def tien_do(ma):
+    p, f = DANG_CHAY.get(ma), f"results/{ma}_chay.log"
+    dong = open(f, encoding="utf-8", errors="replace").read().splitlines() if os.path.exists(f) else []
+    so = sum(1 for d in dong if d.startswith(("that ", "tong_hop ", "TN", "Xong")))
+    return {"chay": bool(p and p.poll() is None), "ma_thoat": p.poll() if p else None,
+            "pt": min(99, round(so * 100 / TN[ma][1])), "cuoi": dong[-12:]}
+
+
+def hinh(f, chu=""):
+    v = int(os.path.getmtime(f"results/{f}")) if os.path.exists(f"results/{f}") else 0
+    return f'<figure style="margin:0 0 18px"><img class="full" src="/tep/results/{f}?v={v}"><figcaption>{chu}</figcaption></figure>'
+
+
+def nut_chay(ma, chu):
+    return (f'<div class="card" style="margin-bottom:16px"><button id="nut" style="width:auto;padding:10px 22px;margin:0" '
+            f'onclick="chayTN(\'{ma}\')">{chu}</button> <span id="tdo" class="hint"></span><pre id="log" class="hint" '
+            f'style="white-space:pre-wrap;margin:8px 0 0"></pre></div>' + JS_TN.replace("{{MA}}", ma))
+
+
+def trang_tn5():
+    that = list(csv.DictReader(open("results/hang_loat/tn5_anh_that.csv", encoding="utf-8")))
+    th = list(csv.DictReader(open("results/hang_loat/tn5_tong_hop.csv", encoding="utf-8")))
+    f = lambda r, k: float(r[k])  # noqa: E731
+    lech = sum(abs(f(r, "iso_psnr") - f(r, "km_psnr")) <= 0.2 for r in that)
+    ks = [int(r["K_seed0"]) for r in that]
+    ti_le = np.mean([f(r, "iso_tg") / f(r, "km_tg") for r in that])
+    dung_k = sum(r["K_iso"] == r["K_dung"] for r in th)
+    km99 = sum(f(r, "acc_km_dung") >= 0.99 for r in th)
+    km5 = sum(f(r, "acc_km_doan") >= 0.99 for r in th)
+    acc = np.mean([f(r, "acc_iso") for r in th]) * 100
+    so = lambda x, n=2: f"{round(x, n) + 0.0:.{n}f}".replace(".", ",")  # noqa: E731  (+0.0 bỏ dấu -0,00)
+    tom_tat = f"""<div class="card" style="margin-bottom:16px"><h3>Tóm tắt kết quả 60 ảnh (mỗi ảnh chạy 5 lần)</h3><table>
+<tr><th style="text-align:left">Ảnh thật (30 ảnh, không có đáp án)</th><th style="text-align:left">Ảnh tổng hợp (30 ảnh, có đáp án, 3 đến 7 vùng)</th></tr>
+<tr><td style="text-align:left">ISODATA tự chọn số cụm từ {min(ks)} đến {max(ks)} tùy ảnh</td><td style="text-align:left">ISODATA tìm đúng số vùng {dung_k}/{len(th)} lần, đúng trung bình {so(acc)}%</td></tr>
+<tr><td style="text-align:left">Cùng số cụm: {lech}/{len(that)} ảnh PSNR lệch không quá 0,2 dB, nhìn gần như giống nhau</td><td style="text-align:left">K-Means cho đúng số vùng: chỉ {km99}/{len(th)} lần đạt từ 99% trở lên</td></tr>
+<tr><td style="text-align:left">ISODATA chậm hơn K-Means trung bình {so(ti_le)} lần</td><td style="text-align:left">K-Means cùng k = 5 cho mọi ảnh: {km5}/{len(th)} lần đạt từ 99%</td></tr></table></div>"""
+    bang = "".join(f"<tr><td style='text-align:left'>{r['anh']}</td><td>{r['K_seed0']}</td><td>{so(f(r, 'iso_psnr'))}</td>"
+                   f"<td>{so(f(r, 'km_psnr'))}</td><td>{so(f(r, 'iso_psnr') - f(r, 'km_psnr'))}</td>"
+                   f"<td>{so(f(r, 'iso_tg'))}</td><td>{so(f(r, 'km_tg'))}</td></tr>" for r in that)
+    hinh_tn5 = hinh("hang_loat/tn5_tong_ket.png", "Tổng hợp kết quả 60 ảnh")
+    hinh_tn5 += "".join(hinh(f"hang_loat/tn5_luoi_that_{i}.png", f"Ảnh thật {10 * i - 9} đến {10 * i}: ảnh gốc, K-Means, ISODATA") for i in (1, 2, 3))
+    hinh_tn5 += "".join(hinh(f"hang_loat/tn5_luoi_tong_hop_{i}.png", f"Ảnh tổng hợp {10 * i - 9} đến {10 * i}") for i in (1, 2, 3))
+    return (nut_chay("tn5", "Chạy lại 60 ảnh (khoảng 3 đến 5 phút)") + tom_tat
+            + f'<div class="grid2"><div class="card">{hinh_tn5}</div><div class="card"><h3>Từng ảnh thật (seed 0)</h3><table>'
+            '<tr><th style="text-align:left">Ảnh</th><th>K*</th><th>PSNR ISODATA</th><th>PSNR K-Means</th><th>Chênh</th>'
+            f'<th>Thời gian ISO (s)</th><th>Thời gian KM (s)</th></tr>{bang}</table></div></div>')
+
+
+def trang_tn14():
+    ten = {"anhcam": "Ảnh cam", "anhconduong": "Ảnh con đường", "anhgiochuoi": "Ảnh giỏ chuối", "coffee": "Coffee",
+           "chelsea": "Chelsea", "astronaut": "Astronaut", "tong_hop": "Ảnh tổng hợp 5 vùng"}
+    tn1 = "".join(hinh(f"phan_cum_{k}.png", f"TN1, {v}: ảnh gốc, K-Means, ISODATA") for k, v in ten.items())
+    phu = "".join(hinh(f"histogram_{k}.png", f"Histogram mức xám theo cụm, {v}") + hinh(f"hoi_tu_{k}.png", f"Hội tụ ISODATA, {v}")
+                  for k, v in ten.items())
+    return (nut_chay("tn14", "Chạy lại thực nghiệm 1 đến 4 (khoảng 1 phút)")
+            + '<div class="grid2"><div class="card"><h3>TN1: so sánh ISODATA và K-Means cùng số cụm</h3>' + tn1 + "</div>"
+            + '<div class="card"><h3>TN2: số tâm khởi tạo</h3>' + hinh("tn2_k_khoi_tao.png")
+            + "<h3>TN3: ngưỡng tách θS</h3>" + hinh("tn3_nguong.png")
+            + "<h3>TN4: ảnh tổng hợp có nhãn chuẩn</h3>" + hinh("tn4_anh_tong_hop.png")
+            + "<h3>Histogram và hội tụ</h3>" + phu + "</div></div>")
+
+
+JS_TN = """<script>
+const $=id=>document.getElementById(id);let batDau=false;
+async function chayTN(ma){batDau=true;$('nut').disabled=true;await fetch('/chay-tn/'+ma,{method:'POST'});theoDoi(ma)}
+async function theoDoi(ma){const d=await (await fetch('/tien-do/'+ma)).json();$('log').textContent=d.cuoi.join('\\n');
+if(d.chay){$('nut').disabled=true;$('tdo').textContent='Đang chạy: '+d.pt+'%';setTimeout(()=>theoDoi(ma),1500);return}
+$('nut').disabled=false;
+if(d.ma_thoat===0){$('tdo').textContent='Đã chạy xong.';if(batDau)location.reload()}
+else if(d.ma_thoat!==null){$('tdo').textContent='Có lỗi, xem nhật ký bên dưới.'}}
+theoDoi('{{MA}}');
+</script>"""
 
 
 class H(BaseHTTPRequestHandler):
@@ -166,16 +268,33 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
-        if self.path.startswith("/kich-ban"):
-            self._gui(200, "text/html; charset=utf-8", KHUNG.replace("{{THAN}}", '<article class="kb">' + kich_ban_html() + "</article>")
-                      .replace("{{TAB_KB}}", "on").replace("{{TAB_DEMO}}", ""))
-        else:
+        duong = urllib.parse.unquote(urllib.parse.urlparse(self.path).path)
+        html_ = "text/html; charset=utf-8"
+        try:
+            if duong.startswith("/tep/"):  # chỉ cho tải tệp trong results/ và kịch bản
+                f = os.path.normpath(duong[5:])
+                if not (f == KB or f.startswith("results" + os.sep)) or not os.path.isfile(f):
+                    return self._gui(404, "text/plain", "không có")
+                loai = {".png": "image/png", ".html": html_, ".csv": "text/csv; charset=utf-8"}.get(os.path.splitext(f)[1], "application/octet-stream")
+                return self._gui(200, loai, open(f, "rb").read())
+            if duong.startswith("/tien-do/"):
+                return self._gui(200, "application/json", json.dumps(tien_do(duong[9:]), ensure_ascii=False))
+            if duong == "/kich-ban":
+                return self._gui(200, html_, trang(kich_ban_html(), duong))
+            if duong == "/hang-loat":
+                return self._gui(200, html_, trang(trang_tn5(), duong))
+            if duong == "/thuc-nghiem":
+                return self._gui(200, html_, trang(trang_tn14(), duong))
             lua_chon = "".join(f'<option value="{k}">{html.escape(v[0])}</option>' for k, v in ANH.items())
-            self._gui(200, "text/html; charset=utf-8", KHUNG.replace("{{THAN}}", DEMO.replace("{{ANH}}", lua_chon))
-                      .replace("{{TAB_DEMO}}", "on").replace("{{TAB_KB}}", ""))
+            self._gui(200, html_, trang(DEMO.replace("{{ANH}}", lua_chon), "/"))
+        except Exception as e:
+            self._gui(500, html_, trang(f'<div class="card loi">Lỗi: {html.escape(str(e))}</div>', duong))
 
     def do_POST(self):
         try:
+            if self.path.startswith("/chay-tn/"):
+                chay_tn(self.path[9:])
+                return self._gui(200, "application/json", "{}")
             p = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             self._gui(200, "application/json", json.dumps(chay(p), ensure_ascii=False))
         except Exception as e:  # báo lỗi lên giao diện thay vì sập
@@ -207,7 +326,7 @@ h3{margin:0 0 10px;font-size:15px}.grid2{display:grid;grid-template-columns:1fr 
 .full{width:100%}.loi{color:#C0392B}.kb{max-width:900px;margin:auto;background:#fff;padding:24px 34px;border-radius:10px;line-height:1.6}
 .kb table{margin:10px 0}.kb td,.kb th{text-align:left;vertical-align:top}.kb code{background:#EEF2F8;padding:1px 5px;border-radius:4px}
 </style></head><body><header><h1>Nhóm 32, Đề 28: Phân cụm ảnh bằng ISODATA</h1>
-<nav><a class="{{TAB_DEMO}}" href="/">Chạy thử</a><a class="{{TAB_KB}}" href="/kich-ban">Kịch bản trình bày</a></nav></header>
+<nav>{{NAV}}</nav></header>
 <main>{{THAN}}</main></body></html>"""
 
 DEMO = """<div class="wrap"><div class="card"><h3>Tham số</h3>
@@ -251,4 +370,6 @@ ${d.lich_su.map(h=>`<tr><td>${h.vong}</td><td>${h.K}</td><td>${so(h.sse)}</td><t
 
 if __name__ == "__main__":
     print(f"Demo Đề 28: http://127.0.0.1:{PORT}  (Ctrl+C để dừng)")
+    if "--mo" in sys.argv:  # tệp .bat truyền --mo để tự mở trình duyệt
+        threading.Timer(1.5, lambda: webbrowser.open(f"http://127.0.0.1:{PORT}")).start()
     ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
